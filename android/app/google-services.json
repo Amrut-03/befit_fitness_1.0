@@ -211,6 +211,22 @@
           }
         },
         {
+          "client_id": "475383477382-coc780s4ua42clmq5fl3bjfadl9ocrjs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nextgen.befit",
+            "certificate_hash": "86c66300a42d2ecd5ba5a40002c3fb1e5f0b616f"
+          }
+        },
+        {
+          "client_id": "475383477382-hc7h4fa6tpg7p8led0u4veuag7tn7sem.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nextgen.befit",
+            "certificate_hash": "cb5fb10f47d8fd9d3a99cbddf066ab467ea6a48e"
+          }
+        },
+        {
           "client_id": "475383477382-scrgqqjijn0hhpcm9gd8e4j2fqe8safn.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
