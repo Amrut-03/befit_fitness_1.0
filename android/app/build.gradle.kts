@@ -21,7 +21,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.befit_fitness.app"
+    namespace = "com.nextgen.befit"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -32,7 +32,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.befit_fitness.app"
+        applicationId = "com.nextgen.befit"
         minSdk = 29
         // Play requires API 36 for new apps and updates from 31 Aug 2026.
         targetSdk = 36

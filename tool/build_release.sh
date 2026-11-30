@@ -22,4 +22,4 @@ echo "APKs: build/app/outputs/flutter-apk/app-*-release.apk"
 echo "Dart symbols: $symbols"
 echo
 echo "Upload Dart symbols to Crashlytics:"
-echo "  firebase crashlytics:symbols:upload --app=1:475383477382:android:0e3c563b237c312fc44d07 $symbols"
+echo "  firebase crashlytics:symbols:upload --app=1:475383477382:android:8f5198684ccc30dec44d07 $symbols"

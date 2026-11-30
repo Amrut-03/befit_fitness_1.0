@@ -193,6 +193,61 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:475383477382:android:8f5198684ccc30dec44d07",
+        "android_client_info": {
+          "package_name": "com.nextgen.befit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "475383477382-74itlcknjec9i5k12lmccl2qr0q8mcrt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nextgen.befit",
+            "certificate_hash": "ae4b0962ff50e4e0d164c5bed195f81f8a725e8d"
+          }
+        },
+        {
+          "client_id": "475383477382-scrgqqjijn0hhpcm9gd8e4j2fqe8safn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nextgen.befit",
+            "certificate_hash": "7a6873dce707eadf4b959be97558bd5ad00497f9"
+          }
+        },
+        {
+          "client_id": "475383477382-qon5oc39997dtltulhm5jqjsnli7g89d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqFmQM87gdomI00zdgRHucLDsybqlGg9o"
+        },
+        {
+          "current_key": "AIzaSyD__n-P3fDXIeM7Wo8Iknd7MRA2kJ64jcs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "475383477382-qon5oc39997dtltulhm5jqjsnli7g89d.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "475383477382-d7tk9mn61l925i8qgrklfmkknf274u0f.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.fitnessApp"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

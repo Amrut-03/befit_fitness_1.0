@@ -21,7 +21,7 @@ flutter build appbundle --release \
 
 ```bash
 firebase crashlytics:symbols:upload \
-  --app=1:475383477382:android:0e3c563b237c312fc44d07 \
+  --app=1:475383477382:android:8f5198684ccc30dec44d07 \
   build/symbols
 ```
 

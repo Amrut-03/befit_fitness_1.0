@@ -1,4 +1,4 @@
-package com.befit_fitness.app
+package com.nextgen.befit
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
