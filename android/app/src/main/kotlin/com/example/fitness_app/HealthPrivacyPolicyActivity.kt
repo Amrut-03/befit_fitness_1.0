@@ -1,4 +1,4 @@
-package com.befit_fitness.app
+package com.nextgen.befit
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

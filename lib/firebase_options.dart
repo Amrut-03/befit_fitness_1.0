@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDqFmQM87gdomI00zdgRHucLDsybqlGg9o',
-    appId: '1:475383477382:android:0e3c563b237c312fc44d07',
+    appId: '1:475383477382:android:8f5198684ccc30dec44d07',
     messagingSenderId: '475383477382',
     projectId: 'fitness-app-9dac8',
     storageBucket: 'fitness-app-9dac8.appspot.com',
@@ -66,10 +66,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '475383477382',
     projectId: 'fitness-app-9dac8',
     storageBucket: 'fitness-app-9dac8.appspot.com',
-    androidClientId:
-        '475383477382-b8mh63e8tfffmlm82lrb7k9t4dnp6qpa.apps.googleusercontent.com',
-    iosClientId:
-        '475383477382-ueali1i7rui0akne1ntsda6ln6vnajtl.apps.googleusercontent.com',
+    androidClientId: '475383477382-b8mh63e8tfffmlm82lrb7k9t4dnp6qpa.apps.googleusercontent.com',
+    iosClientId: '475383477382-ueali1i7rui0akne1ntsda6ln6vnajtl.apps.googleusercontent.com',
     iosBundleId: 'com.befitfitness.app',
   );
 }
