@@ -33,13 +33,11 @@ Download the APK on an Android phone (Android 10+), allow "Install unknown apps"
   </tr>
 </table>
 
-<!--
 ## Demo
 
-To add the demo video: open this README on github.com, click Edit, uncomment this section,
-drag an .mp4 (under 10 MB) onto this line and commit. GitHub turns the uploaded link into an inline player.
-Or link a YouTube video: [![BeFit demo](store/play/feature-graphic-1024x500.png)](https://youtu.be/VIDEO_ID)
--->
+[![Watch the demo video](https://img.shields.io/badge/%E2%96%B6%20Watch-demo%20video%20%282%20min%29-00E5FF?style=for-the-badge)](https://github.com/Amrut-03/befit_fitness_1.0/raw/main/docs/demo/befit_demo.webm)
+
+A two-minute walkthrough: home dashboard, picking muscles on the body chart to find workouts, the water tracker and the BMI calculator (WebM, 27 MB).
 
 ---
 
