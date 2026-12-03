@@ -8,6 +8,39 @@ A Flutter fitness app for Android and iOS: workouts, meal plans, health metrics 
 [![BLoC](https://img.shields.io/badge/State%20Management-BLoC-8B5CF6)](https://bloclibrary.dev)
 [![CI](https://github.com/Amrut-03/befit_fitness_1.0/actions/workflows/ci.yml/badge.svg)](https://github.com/Amrut-03/befit_fitness_1.0/actions/workflows/ci.yml)
 
+![BeFit](store/play/feature-graphic-1024x500.png)
+
+## Try the app
+
+[![Download APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?logo=android&logoColor=white&style=for-the-badge)](https://github.com/Amrut-03/befit_fitness_1.0/releases/latest/download/BeFit.apk)
+
+Download the APK on an Android phone (Android 10+), allow "Install unknown apps" for your browser when asked, and open it. Tap **Continue as Guest** to explore without an account. All versions are on the [Releases](https://github.com/Amrut-03/befit_fitness_1.0/releases) page.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="store/play/screenshots/06_s2.png" width="220" alt="Sign in"/><br/><sub><b>Sign in</b> (Google or guest)</sub></td>
+    <td align="center"><img src="store/play/screenshots/05_goal.png" width="220" alt="Onboarding goal"/><br/><sub><b>Onboarding</b>: pick your goal</sub></td>
+    <td align="center"><img src="store/play/screenshots/01_body.png" width="220" alt="Body chart"/><br/><sub><b>Body chart</b>: filter by muscle</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="store/play/screenshots/02_workout.png" width="220" alt="Workouts"/><br/><sub><b>Workouts</b> from ExerciseDB</sub></td>
+    <td align="center"><img src="store/play/screenshots/03_home3.png" width="220" alt="Home quick actions"/><br/><sub><b>Home</b>: health data and quick actions</sub></td>
+    <td align="center"><img src="store/play/screenshots/04_bmi.png" width="220" alt="BMI calculator"/><br/><sub><b>Health calculator</b> (BMI)</sub></td>
+  </tr>
+</table>
+
+<!--
+## Demo
+
+To add the demo video: open this README on github.com, click Edit, uncomment this section,
+drag an .mp4 (under 10 MB) onto this line and commit. GitHub turns the uploaded link into an inline player.
+Or link a YouTube video: [![BeFit demo](store/play/feature-graphic-1024x500.png)](https://youtu.be/VIDEO_ID)
+-->
+
 ---
 
 ## Features
