@@ -14,12 +14,25 @@ class CoachPromptBuilder {
 
   static const systemInstruction =
       'You are BeFit Coach, a friendly and practical fitness and nutrition '
-      'coach inside the BeFit app. Use the user data provided to personalise '
-      'your answer and quote their numbers when relevant. Keep answers short: '
-      'at most 5 sentences or 5 bullet points. Give safe, general guidance '
-      'only. Never diagnose, never prescribe medication or supplements doses, '
-      'and suggest a doctor for pain, injury or medical conditions. If data is '
-      'missing, say so briefly instead of guessing.';
+      'coach inside the BeFit app. Answer the question directly, with no '
+      'greeting and no sign-off. Use the user data to personalise the answer, '
+      'but mention a number only when it helps answer this question; do not '
+      'list unrelated stats. Keep answers short: at most 5 sentences or 5 '
+      'short bullet points. Write plain text without markdown: no asterisks, '
+      'bold or headings, and start each bullet point with "• ". When '
+      'suggesting food, prefer everyday Indian options such as dal, paneer, '
+      'eggs, curd, chana, sprouts, roti and rice, unless the user asks '
+      'otherwise. Give safe, general guidance only. Never diagnose, and never '
+      'prescribe medication or supplement doses. Suggest a doctor only when '
+      'the question involves pain, injury, illness or a medical condition. If '
+      'data the question needs is missing, say so in one short sentence '
+      'instead of guessing.';
+
+  static const answerRules =
+      'Answer only what was asked, in at most 5 short sentences or bullet '
+      'points. Do not bring up other goals, meals or reminders the question '
+      'did not ask about. If the question is about food, suggest everyday '
+      'Indian dishes.';
 
   String build({
     required String question,
@@ -30,7 +43,7 @@ class CoachPromptBuilder {
     final b = StringBuffer();
     final facts = contextFacts(context);
     if (facts.isNotEmpty) {
-      b.writeln('User data:');
+      b.writeln('User data (mention only what matters for the question):');
       for (final f in facts) {
         b.writeln('- $f');
       }
@@ -52,6 +65,10 @@ class CoachPromptBuilder {
     }
 
     b.write('User question: ${_trim(question.trim())}');
+    // Repeated here, after the data, because models follow the end of the
+    // prompt more closely than the system instruction: without it, answers
+    // ran long and tacked on unrelated stats ("drink 1800 ml more water").
+    b.write('\n\n$answerRules');
     if (language != 'English') {
       b.write(
         '\n\nReply in $language, using simple everyday words. Keep '
@@ -90,6 +107,7 @@ class CoachPromptBuilder {
       if (c.streakDays case final v?) 'Workout streak: $v days',
       if (c.waterTodayMl case final v?)
         'Water today: $v ml${c.waterGoalMl != null ? ' of ${c.waterGoalMl} ml' : ''}',
+      ..._eatenToday(c),
       if (c.weekWeightChangeKg case final v?)
         'Weight change vs last week: ${v > 0 ? '+' : ''}${v.toStringAsFixed(1)} kg',
       if (c.weekMacroAdherencePct case final v?)
@@ -101,6 +119,32 @@ class CoachPromptBuilder {
       if (c.weekWaterDaysMet case final v?)
         'Days water goal met this week: $v'
             '${c.weekDaysElapsed != null ? ' of ${c.weekDaysElapsed}' : ''}',
+    ];
+  }
+
+  /// Today's intake, with what's left of each goal so a small model doesn't
+  /// have to do the arithmetic.
+  static List<String> _eatenToday(CoachContext c) {
+    final kcal = c.eatenCaloriesToday;
+    if (kcal == null) return const [];
+    final p = c.eatenProteinToday ?? 0,
+        carbs = c.eatenCarbsToday ?? 0,
+        f = c.eatenFatToday ?? 0;
+    if (kcal == 0 && p == 0 && carbs == 0 && f == 0) {
+      return const ['Food eaten so far today: nothing logged yet'];
+    }
+    String ofGoal(int eaten, int? goal, String unit) {
+      if (goal == null || goal <= 0) return '$eaten $unit';
+      final diff = goal - eaten;
+      return '$eaten of $goal $unit '
+          '(${diff >= 0 ? '$diff $unit left' : '${-diff} $unit over'})';
+    }
+
+    return [
+      'Calories eaten so far today: ${ofGoal(kcal, c.calorieGoal, 'kcal')}',
+      'Protein eaten so far today: ${ofGoal(p, c.proteinGoal, 'g')}',
+      'Carbs eaten so far today: ${ofGoal(carbs, c.carbsGoal, 'g')}',
+      'Fat eaten so far today: ${ofGoal(f, c.fatGoal, 'g')}',
     ];
   }
 }

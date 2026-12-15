@@ -118,6 +118,46 @@ void main() {
   );
 
   blocTest<CoachBloc, CoachState>(
+    'a rate limit asks the user to wait',
+    setUp: () => repo.reply_ = (_) => Stream.error(
+      // What firebase_ai's QuotaExceeded prints for a Gemini 429.
+      Exception(
+        'You exceeded your current quota, please check your plan and '
+        'billing details.',
+      ),
+    ),
+    build: build,
+    act: (b) => b.add(const CoachQuestionSubmitted('Hi', ctx)),
+    skip: 1,
+    expect: () => [
+      CoachState(
+        messages: [
+          const CoachMessage.user('Hi'),
+          coach(CoachBloc.busyMessage, failed: true),
+        ],
+      ),
+    ],
+  );
+
+  test('recognises rate-limit errors and nothing else', () {
+    for (final e in [
+      'Resource has been exhausted (e.g. check quota).',
+      'RESOURCE_EXHAUSTED',
+      'Server Error [429]: Too Many Requests',
+      'Rate limit reached',
+    ]) {
+      expect(CoachBloc.isRateLimitError(Exception(e)), isTrue, reason: e);
+    }
+    for (final e in [
+      'Server Error [500]: internal',
+      'SocketException: Failed host lookup',
+      'request 14290 failed',
+    ]) {
+      expect(CoachBloc.isRateLimitError(Exception(e)), isFalse, reason: e);
+    }
+  });
+
+  blocTest<CoachBloc, CoachState>(
     'an empty answer is reported',
     build: build,
     act: (b) => b.add(const CoachQuestionSubmitted('Hi', ctx)),

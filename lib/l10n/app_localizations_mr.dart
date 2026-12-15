@@ -1650,6 +1650,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get coachError => 'आत्ता कोचशी संपर्क झाला नाही. पुन्हा प्रयत्न करा.';
 
   @override
+  String get coachBusy =>
+      'आत्ता कोचकडे खूप प्रश्न येत आहेत. एक मिनिट थांबून पुन्हा प्रयत्न करा.';
+
+  @override
   String get coachEmpty =>
       'मला उत्तर सुचले नाही. प्रश्न वेगळ्या शब्दांत विचारा.';
 

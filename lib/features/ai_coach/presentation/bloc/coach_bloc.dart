@@ -64,6 +64,23 @@ class CoachBloc extends Bloc<CoachEvent, CoachState> {
   static String get offlineMessage => AppLocale.l10n.coachOffline;
   static String get errorMessage => AppLocale.l10n.coachError;
   static String get emptyMessage => AppLocale.l10n.coachEmpty;
+  static String get busyMessage => AppLocale.l10n.coachBusy;
+
+  static final _rateLimited = RegExp(
+    r'RESOURCE_EXHAUSTED|quota|rate.?limit|too many requests|\b429\b',
+    caseSensitive: false,
+  );
+
+  /// Gemini's free tier allows only a few requests a minute. firebase_ai
+  /// reports a 429 as `QuotaExceeded` (its message mentions the quota);
+  /// matched on the text so the bloc doesn't depend on the data layer.
+  static bool isRateLimitError(Object e) => _rateLimited.hasMatch('$e');
+
+  static String _failureMessage(Object e) {
+    if (AIInsightsBloc.isOfflineError(e)) return offlineMessage;
+    if (isRateLimitError(e)) return busyMessage;
+    return errorMessage;
+  }
 
   void _stop() {
     final s = _stopSignal;
@@ -131,12 +148,7 @@ class CoachBloc extends Bloc<CoachEvent, CoachState> {
       emit(
         (partial.isNotEmpty
                 ? withAnswer(partial)
-                : withAnswer(
-                    AIInsightsBloc.isOfflineError(e)
-                        ? offlineMessage
-                        : errorMessage,
-                    failed: true,
-                  ))
+                : withAnswer(_failureMessage(e), failed: true))
             .copyWith(generating: false),
       );
     } finally {

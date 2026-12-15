@@ -21,6 +21,10 @@ class CoachContext extends Equatable {
     this.streakDays,
     this.waterTodayMl,
     this.waterGoalMl,
+    this.eatenCaloriesToday,
+    this.eatenProteinToday,
+    this.eatenCarbsToday,
+    this.eatenFatToday,
     this.weekWeightChangeKg,
     this.weekMacroAdherencePct,
     this.weekLoggedDays,
@@ -48,6 +52,13 @@ class CoachContext extends Equatable {
   final int? streakDays;
   final int? waterTodayMl;
   final int? waterGoalMl;
+
+  /// What was eaten today, from meals ticked off in diet plans. Null when the
+  /// user has no diet plan (unknown), 0 when they have one but ate nothing yet.
+  final int? eatenCaloriesToday;
+  final int? eatenProteinToday;
+  final int? eatenCarbsToday;
+  final int? eatenFatToday;
 
   final double? weekWeightChangeKg;
   final int? weekMacroAdherencePct;
@@ -82,6 +93,10 @@ class CoachContext extends Equatable {
     streakDays,
     waterTodayMl,
     waterGoalMl,
+    eatenCaloriesToday,
+    eatenProteinToday,
+    eatenCarbsToday,
+    eatenFatToday,
     weekWeightChangeKg,
     weekMacroAdherencePct,
     weekLoggedDays,
