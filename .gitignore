@@ -41,6 +41,8 @@ upload-keystore.jks.bak
 
 # Symbolication related
 app.*.symbols
+# Firebase CLI cache from `crashlytics:symbols:upload`
+.crashlytics/
 
 # Obfuscation related
 app.*.map.json
