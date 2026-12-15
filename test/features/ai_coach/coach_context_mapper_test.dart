@@ -1,4 +1,7 @@
 import 'package:fitness_app/features/ai_coach/presentation/coach_context_mapper.dart';
+import 'package:fitness_app/features/diet/domain/entities/diet_plan_entity.dart';
+import 'package:fitness_app/features/diet/domain/entities/meal_entity.dart';
+import 'package:fitness_app/features/diet/presentation/bloc/diet_state.dart';
 import 'package:fitness_app/features/health/domain/entities/health_data_entity.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_state.dart';
 import 'package:fitness_app/features/profile/domain/entities/profile_entity.dart';
@@ -91,5 +94,88 @@ void main() {
     expect(c.streakDays, isNull);
     expect(c.waterTodayMl, isNull);
     expect(c.weekWorkouts, isNull);
+  });
+
+  group("today's food", () {
+    final now = DateTime(2026, 11, 12, 20);
+    MealEntity meal(String id, double kcal, double p, DateTime? at) =>
+        MealEntity(
+          id: id,
+          name: id,
+          calories: kcal,
+          protein: p,
+          carbs: 10,
+          fat: 5,
+          consumedAt: at,
+        );
+
+    test('sums meals eaten today across every plan', () {
+      final c = coachContextFrom(
+        now: now,
+        diet: DietState(
+          plans: [
+            DietPlanEntity(
+              id: 'a',
+              name: 'A',
+              meals: [
+                meal('breakfast', 400, 25, DateTime(2026, 11, 12, 8)),
+                meal('dinner', 600, 40, null),
+              ],
+            ),
+            DietPlanEntity(
+              id: 'b',
+              name: 'B',
+              meals: [
+                meal('lunch', 550.4, 30.6, DateTime(2026, 11, 12, 13)),
+                meal('yesterday', 900, 50, DateTime(2026, 11, 11, 13)),
+              ],
+            ),
+          ],
+        ),
+      );
+      expect(c.eatenCaloriesToday, 950);
+      expect(c.eatenProteinToday, 56);
+      expect(c.eatenCarbsToday, 20);
+      expect(c.eatenFatToday, 10);
+    });
+
+    test('a plan with nothing ticked off means nothing eaten yet', () {
+      final c = coachContextFrom(
+        now: now,
+        diet: DietState(
+          plans: [
+            DietPlanEntity(
+              id: 'a',
+              name: 'A',
+              meals: [meal('x', 400, 25, null)],
+            ),
+          ],
+        ),
+      );
+      expect(c.eatenCaloriesToday, 0);
+    });
+
+    test('no plans, or still loading, means unknown', () {
+      expect(
+        coachContextFrom(now: now, diet: const DietState()).eatenCaloriesToday,
+        isNull,
+      );
+      expect(
+        coachContextFrom(
+          now: now,
+          diet: DietState(
+            isLoading: true,
+            plans: [
+              DietPlanEntity(
+                id: 'a',
+                name: 'A',
+                meals: [meal('x', 400, 25, DateTime(2026, 11, 12, 8))],
+              ),
+            ],
+          ),
+        ).eatenCaloriesToday,
+        isNull,
+      );
+    });
   });
 }

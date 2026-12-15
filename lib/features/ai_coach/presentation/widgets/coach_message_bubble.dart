@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../domain/entities/coach_message.dart';
+import '../../domain/services/coach_text.dart';
 
 class CoachMessageBubble extends StatelessWidget {
   const CoachMessageBubble({
@@ -64,7 +65,7 @@ class CoachMessageBubble extends StatelessWidget {
                 )
               else
                 SelectableText(
-                  message.text,
+                  user ? message.text : CoachText.plain(message.text),
                   style: TextStyle(
                     color: message.failed
                         ? AppColors.textSecondary

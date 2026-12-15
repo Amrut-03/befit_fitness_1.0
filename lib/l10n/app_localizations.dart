@@ -3124,6 +3124,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t reach the coach right now. Try again.'**
   String get coachError;
 
+  /// No description provided for @coachBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The coach is getting a lot of questions right now. Wait a minute and try again.'**
+  String get coachBusy;
+
   /// No description provided for @coachEmpty.
   ///
   /// In en, this message translates to:

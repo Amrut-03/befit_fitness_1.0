@@ -1,6 +1,7 @@
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
 import 'package:fitness_app/core/widgets/app_header.dart';
+import 'package:fitness_app/features/diet/presentation/bloc/diet_bloc.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_bloc.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:fitness_app/features/progress_report/presentation/bloc/weekly_report_bloc.dart';
@@ -70,6 +71,7 @@ class _CoachPageState extends State<CoachPage> {
           streak: c.read<StreakBloc>().state,
           water: c.read<WaterIntakeBloc>().state,
           report: c.read<WeeklyReportBloc>().state,
+          diet: c.read<DietBloc>().state,
         ),
       ),
     );

@@ -822,6 +822,7 @@
   "coachDownloadFailed": "Download failed. Check your connection and try again.",
   "coachOffline": "You're offline. Download the on-device model to chat without internet.",
   "coachError": "Couldn't reach the coach right now. Try again.",
+  "coachBusy": "The coach is getting a lot of questions right now. Wait a minute and try again.",
   "coachEmpty": "I couldn't come up with an answer. Try rephrasing your question.",
   "coachStopped": "Stopped.",
   "coachEmergency": "This could be serious, so please don't rely on an app for it. Stop exercising and contact a doctor or your local emergency number (112 in India) right away. If you are thinking about harming yourself, please reach out to someone you trust or a helpline such as Tele-MANAS (14416) now.",

@@ -1695,6 +1695,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachError => 'Couldn\'t reach the coach right now. Try again.';
 
   @override
+  String get coachBusy =>
+      'The coach is getting a lot of questions right now. Wait a minute and try again.';
+
+  @override
   String get coachEmpty =>
       'I couldn\'t come up with an answer. Try rephrasing your question.';
 

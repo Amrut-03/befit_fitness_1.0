@@ -4,6 +4,7 @@ import 'package:fitness_app/features/ai_coach/domain/entities/coach_message.dart
 import 'package:fitness_app/features/ai_coach/domain/services/coach_prompt_builder.dart';
 import 'package:fitness_app/features/ai_coach/domain/repositories/coach_repository.dart';
 import 'package:fitness_app/features/ai_coach/domain/services/coach_safety.dart';
+import 'package:fitness_app/features/ai_coach/domain/services/coach_text.dart';
 import 'package:fitness_app/features/ai_coach/domain/usecases/ask_coach.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,6 +69,46 @@ void main() {
       expect(facts, isEmpty);
     });
 
+    test("today's food shows what is left of each goal", () {
+      final facts = CoachPromptBuilder.contextFacts(
+        const CoachContext(
+          calorieGoal: 2000,
+          proteinGoal: 140,
+          fatGoal: 60,
+          eatenCaloriesToday: 850,
+          eatenProteinToday: 40,
+          eatenCarbsToday: 90,
+          eatenFatToday: 70,
+        ),
+      );
+      expect(
+        facts,
+        contains(
+          'Calories eaten so far today: 850 of 2000 kcal (1150 kcal left)',
+        ),
+      );
+      expect(
+        facts,
+        contains('Protein eaten so far today: 40 of 140 g (100 g left)'),
+      );
+      expect(
+        facts,
+        contains('Carbs eaten so far today: 90 g'),
+        reason: 'no goal',
+      );
+      expect(facts, contains('Fat eaten so far today: 70 of 60 g (10 g over)'));
+    });
+
+    test('a known empty day says nothing is logged; unknown says nothing', () {
+      expect(
+        CoachPromptBuilder.contextFacts(
+          const CoachContext(eatenCaloriesToday: 0, eatenProteinToday: 0),
+        ),
+        ['Food eaten so far today: nothing logged yet'],
+      );
+      expect(CoachPromptBuilder.contextFacts(const CoachContext()), isEmpty);
+    });
+
     test('positive weight change has a plus sign', () {
       final facts = CoachPromptBuilder.contextFacts(
         const CoachContext(weekWeightChangeKg: 0.25),
@@ -101,21 +142,21 @@ void main() {
 
       expect(
         prompt,
-        'User data:\n'
+        'User data (mention only what matters for the question):\n'
         '- Workout streak: 3 days\n'
         '\n'
         'Conversation so far:\n'
         'User: second question\n'
         'Coach: a very long answer t…\n'
         '\n'
-        'User question: What next?',
+        'User question: What next?\n\n${CoachPromptBuilder.answerRules}',
       );
     });
 
-    test('no data and no history is just the question', () {
+    test('no data and no history is the question and the rules', () {
       expect(
         builder.build(question: 'Hi', context: const CoachContext()),
-        'User question: Hi',
+        'User question: Hi\n\n${CoachPromptBuilder.answerRules}',
       );
     });
 
@@ -126,7 +167,9 @@ void main() {
           context: const CoachContext(),
           language: 'Marathi',
         ),
-        startsWith('User question: Hi\n\nReply in Marathi'),
+        'User question: Hi\n\n${CoachPromptBuilder.answerRules}\n\n'
+        'Reply in Marathi, using simple everyday words. Keep numbers and '
+        'units such as kg, g and kcal as they are.',
       );
       expect(
         builder.build(
@@ -134,7 +177,7 @@ void main() {
           context: const CoachContext(),
           language: 'English',
         ),
-        'User question: Hi',
+        isNot(contains('Reply in')),
       );
     });
   });
@@ -210,6 +253,46 @@ void main() {
         isNull,
       );
       expect(CoachSafety.cannedReply('Plan my leg day'), isNull);
+    });
+  });
+
+  group('CoachPromptBuilder.systemInstruction', () {
+    const s = CoachPromptBuilder.systemInstruction;
+    test('asks for direct, plain-text answers', () {
+      expect(s, contains('no greeting'));
+      expect(s, contains('without markdown'));
+      expect(s, contains('only when it helps answer this question'));
+    });
+  });
+
+  group('CoachText.plain', () {
+    test('strips bold, italics, headings and code', () {
+      expect(
+        CoachText.plain('## Plan\nEat **150 g** of *paneer* and `dal`.'),
+        'Plan\nEat 150 g of paneer and dal.',
+      );
+      expect(CoachText.plain('__Tip:__ walk'), 'Tip: walk');
+    });
+
+    test('turns markdown bullets into dots, keeping indentation', () {
+      expect(
+        CoachText.plain('Try:\n* **Squats:** 15 reps\n- Plank\n  + Rest'),
+        'Try:\n• Squats: 15 reps\n• Plank\n  • Rest',
+      );
+    });
+
+    test('leaves maths, plain asterisks and numbered lists alone', () {
+      expect(CoachText.plain('3 * 4 = 12'), '3 * 4 = 12');
+      expect(CoachText.plain('1. Squats\n2. Plank'), '1. Squats\n2. Plank');
+      expect(CoachText.plain('• already plain'), '• already plain');
+    });
+
+    test('hides a bold marker whose partner has not streamed in yet', () {
+      expect(CoachText.plain('Eat **150 g of pan'), 'Eat 150 g of pan');
+    });
+
+    test('collapses runs of blank lines', () {
+      expect(CoachText.plain('a\n\n\n\nb'), 'a\n\nb');
     });
   });
 }

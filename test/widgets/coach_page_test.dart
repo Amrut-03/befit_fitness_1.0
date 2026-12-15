@@ -4,6 +4,11 @@ import 'package:fitness_app/features/ai_coach/domain/entities/coach_message.dart
 import 'package:fitness_app/features/ai_coach/presentation/bloc/coach_bloc.dart';
 import 'package:fitness_app/features/ai_coach/presentation/cubit/on_device_model_cubit.dart';
 import 'package:fitness_app/features/ai_coach/presentation/pages/coach_page.dart';
+import 'package:fitness_app/features/diet/domain/entities/diet_plan_entity.dart';
+import 'package:fitness_app/features/diet/domain/entities/meal_entity.dart';
+import 'package:fitness_app/features/diet/presentation/bloc/diet_bloc.dart';
+import 'package:fitness_app/features/diet/presentation/bloc/diet_event.dart';
+import 'package:fitness_app/features/diet/presentation/bloc/diet_state.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_bloc.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_event.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_state.dart';
@@ -38,6 +43,8 @@ class _Streak extends MockBloc<StreakEvent, StreakState>
 class _Water extends MockBloc<WaterIntakeEvent, WaterIntakeState>
     implements WaterIntakeBloc {}
 
+class _Diet extends MockBloc<DietEvent, DietState> implements DietBloc {}
+
 class _Report extends MockBloc<WeeklyReportEvent, WeeklyReportState>
     implements WeeklyReportBloc {}
 
@@ -67,6 +74,7 @@ void main() {
     final profile = _Profile();
     final health = _Health();
     final streak = _Streak();
+    final diet = _Diet();
     when(() => coach.state).thenReturn(chat);
     when(() => model.state).thenReturn(modelState);
     when(() => model.check()).thenAnswer((_) async {});
@@ -76,6 +84,27 @@ void main() {
     when(() => profile.state).thenReturn(ProfileInitial());
     when(() => health.state).thenReturn(HealthInitial());
     when(() => streak.state).thenReturn(const StreakState(currentStreak: 2));
+    when(() => diet.state).thenReturn(
+      DietState(
+        plans: [
+          DietPlanEntity(
+            id: 'p',
+            name: 'Plan',
+            meals: [
+              MealEntity(
+                id: 'm',
+                name: 'Poha',
+                calories: 320,
+                protein: 8,
+                carbs: 55,
+                fat: 7,
+                consumedAt: DateTime.now(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
 
     await t.pumpApp(
       MultiBlocProvider(
@@ -87,6 +116,7 @@ void main() {
           BlocProvider<StreakBloc>.value(value: streak),
           BlocProvider<WaterIntakeBloc>.value(value: water),
           BlocProvider<WeeklyReportBloc>.value(value: report),
+          BlocProvider<DietBloc>.value(value: diet),
         ],
         child: const CoachPage(),
       ),
@@ -106,6 +136,7 @@ void main() {
             as CoachQuestionSubmitted;
     expect(event.question, 'How am I doing this week?');
     expect(event.context.streakDays, 2);
+    expect(event.context.eatenCaloriesToday, 320);
   });
 
   testWidgets('typing and sending asks the coach', (t) async {
@@ -160,7 +191,7 @@ void main() {
           CoachMessage.user('How am I doing?'),
           CoachMessage(
             role: CoachRole.coach,
-            text: 'Great week so far.',
+            text: '**Great** week so far.',
             source: CoachSource.onDevice,
           ),
           CoachMessage.user('And protein?'),
