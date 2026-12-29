@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/widgets/app_loader.dart';
 import 'package:fitness_app/features/ai_insights/presentation/bloc/ai_insights_bloc.dart';
+import 'package:fitness_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:fitness_app/features/body_part_selection/presentation/bloc/body_part_selection_bloc.dart';
 import 'package:fitness_app/features/diet/presentation/bloc/diet_bloc.dart';
 import 'package:fitness_app/features/diet/presentation/bloc/diet_event.dart';
@@ -14,6 +16,7 @@ import 'package:fitness_app/features/health_metrics/presentation/bloc/health_met
 import 'package:fitness_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:fitness_app/features/home/presentation/pages/home_page.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:fitness_app/features/profile/presentation/pages/adults_only_page.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_bloc.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_event.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_state.dart';
@@ -27,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../features/profile/profile_fixture.dart';
 import 'a11y.dart';
 import 'pump_app.dart';
 
@@ -58,6 +62,10 @@ class _Session extends MockCubit<WorkoutSessionState>
 class _Report extends MockBloc<WeeklyReportEvent, WeeklyReportState>
     implements WeeklyReportBloc {}
 
+class _Consent extends MockCubit<bool> implements CloudAiConsentCubit {}
+
+class _Auth extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
 void main() {
   late _Home home;
 
@@ -78,19 +86,42 @@ void main() {
     WidgetTester tester,
     HomeState state, {
     Locale locale = const Locale('en'),
+    ProfileState? profileState,
+    ProfileState? laterProfileState,
+    _Insights? insightsBloc,
   }) async {
     when(() => home.state).thenReturn(state);
 
     final profile = _Profile();
-    when(() => profile.state).thenReturn(ProfileInitial());
+    when(() => profile.state).thenReturn(profileState ?? ProfileInitial());
+    if (laterProfileState != null) {
+      whenListen(
+        profile,
+        Stream.fromFuture(
+          Future.delayed(
+            const Duration(milliseconds: 200),
+            () => laterProfileState,
+          ),
+        ),
+        initialState: ProfileInitial(),
+      );
+    }
     final diet = _Diet();
     when(() => diet.state).thenReturn(DietState.initial());
     final health = _Health();
-    when(() => health.state).thenReturn(HealthInitial());
+    when(() => health.state).thenReturn(
+      insightsBloc == null
+          ? HealthInitial()
+          : const HealthError(message: 'unavailable'),
+    );
     final streak = _Streak();
     when(() => streak.state).thenReturn(StreakState.initial());
-    final insights = _Insights();
+    final insights = insightsBloc ?? _Insights();
     when(() => insights.state).thenReturn(AIInsightsInitial());
+    final consent = _Consent();
+    when(() => consent.state).thenReturn(false);
+    final auth = _Auth();
+    when(() => auth.state).thenReturn(const AuthInitial());
     final session = _Session();
     when(() => session.state).thenReturn(const WorkoutSessionState());
     final report = _Report();
@@ -107,6 +138,8 @@ void main() {
           BlocProvider<HealthBloc>.value(value: health),
           BlocProvider<StreakBloc>.value(value: streak),
           BlocProvider<AIInsightsBloc>.value(value: insights),
+          BlocProvider<CloudAiConsentCubit>.value(value: consent),
+          BlocProvider<AuthBloc>.value(value: auth),
           BlocProvider<WaterIntakeBloc>.value(value: water),
           BlocProvider<WeeklyReportBloc>.value(value: report),
           BlocProvider<WorkoutSessionCubit>.value(value: session),
@@ -140,6 +173,54 @@ void main() {
     expect(find.byType(RefreshIndicator), findsOneWidget);
     expect(find.byType(WaterIntakeCard), findsOneWidget);
   });
+
+  for (final (age, minor) in [
+    (0.0, false),
+    (1.0, true),
+    (17.0, true),
+    (18.0, false),
+  ]) {
+    testWidgets('saved age ${age.round()}: '
+        '${minor ? 'adults-only page' : 'dashboard'}', (tester) async {
+      await pump(
+        tester,
+        const HomeLoaded(userName: 'Amrut', weight: 70),
+        profileState: ProfileLoaded(testProfile(age: age)),
+      );
+
+      expect(
+        find.byType(AdultsOnlyPage),
+        minor ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(WaterIntakeCard),
+        minor ? findsNothing : findsOneWidget,
+      );
+    });
+  }
+
+  for (final (age, requests) in [(16.0, 0), (30.0, 1)]) {
+    testWidgets('profile loading later with age ${age.round()} asks for '
+        'insights $requests times', (tester) async {
+      registerFallbackValue(
+        LoadAIInsightsEvent(steps: 0, calories: 0, streak: 0, bmi: 0),
+      );
+      final insights = _Insights();
+      await pump(
+        tester,
+        const HomeLoaded(userName: 'Amrut', weight: 70),
+        laterProfileState: ProfileLoaded(testProfile(age: age)),
+        insightsBloc: insights,
+      );
+
+      if (requests == 0) {
+        expect(find.byType(AdultsOnlyPage), findsOneWidget);
+        verifyNever(() => insights.add(any()));
+      } else {
+        verify(() => insights.add(any())).called(requests);
+      }
+    });
+  }
 
   for (final code in ['hi', 'mr']) {
     testWidgets('loaded fits the screen in $code (no overflow)', (

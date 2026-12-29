@@ -191,7 +191,7 @@ flutter pub get
 flutter run
 ```
 
-To enable the on-device coach, upload a Gemma `.task` model and pass its URL:
+Builds are cloud-only unless a model URL is passed. To enable the on-device coach, upload a Gemma `.task` model and pass its URL:
 
 ```bash
 flutter run --dart-define=GEMMA_MODEL_URL=https://.../gemma3-1b-it-int4.task

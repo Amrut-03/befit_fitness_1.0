@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/ai/on_device_llm.dart';
 import 'package:fitness_app/core/error/exceptions.dart';
 import 'package:fitness_app/features/ai_insights/data/datasources/local/ai_insights_local_datasource.dart';
@@ -38,6 +39,7 @@ void main() {
   late Box<dynamic> box;
   late _Remote remote;
   late FakeOnDeviceLlm llm;
+  late CloudAiConsentStore consent;
   var now = DateTime(2026, 11, 10, 9);
   String? uid = 'alice';
   var lang = 'en';
@@ -46,6 +48,7 @@ void main() {
     remoteDatasource: remote,
     localDatasource: AIInsightsLocalDatasource(box),
     onDeviceDatasource: AIInsightsOnDeviceDatasource(llm),
+    consent: consent,
     currentUid: () => uid,
     now: () => now,
     languageCode: () => lang,
@@ -67,6 +70,8 @@ void main() {
     now = DateTime(2026, 11, 10, 9);
     uid = 'alice';
     lang = 'en';
+    consent = CloudAiConsentStore(box, () => uid);
+    await consent.setAllowed(true);
   });
 
   tearDown(() async {
@@ -90,6 +95,7 @@ void main() {
   test("another user doesn't get the previous user's cache", () async {
     await title();
     uid = 'bob';
+    await consent.setAllowed(true);
     expect(await title(), 'Call 2');
   });
 
@@ -126,6 +132,76 @@ void main() {
     uid = null;
     expect(title(), throwsA(isA<UnauthenticatedException>()));
   });
+
+  group('cloud AI turned off', () {
+    setUp(() => consent.setAllowed(false));
+
+    Future<void> expectNothingSent() async {
+      await expectLater(
+        title(),
+        throwsA(isA<CloudAiConsentRequiredException>()),
+      );
+      expect(remote.calls, 0);
+      expect(box.get('daily_insights'), isNull);
+    }
+
+    test('nothing is sent without an on-device model', expectNothingSent);
+
+    test('nothing is sent when the on-device model throws', () async {
+      llm
+        ..current = OnDeviceModelStatus.ready
+        ..generateError = const OnDeviceLlmUnavailable('engine');
+      await expectNothingSent();
+    });
+
+    test('nothing is sent when on-device fails mid-answer', () async {
+      llm
+        ..current = OnDeviceModelStatus.ready
+        ..tokens = ['[{"emoji"']
+        ..streamError = StateError('boom');
+      await expectNothingSent();
+    });
+
+    test('nothing is sent when on-device output is unusable', () async {
+      llm
+        ..current = OnDeviceModelStatus.ready
+        ..tokens = ['I cannot help with that.'];
+      await expectNothingSent();
+    });
+
+    test('Retry (forceRefresh) sends nothing either', () async {
+      await expectLater(
+        repo().getDailyInsights(
+          steps: 1,
+          calories: 1,
+          streak: 1,
+          bmi: 22,
+          forceRefresh: true,
+        ),
+        throwsA(isA<CloudAiConsentRequiredException>()),
+      );
+      expect(remote.calls, 0);
+    });
+
+    test('on-device insights still work', () async {
+      llm
+        ..current = OnDeviceModelStatus.ready
+        ..tokens = [
+          '[{"emoji":"🚶","title":"Keep moving","message":"Steps."},'
+              '{"emoji":"💧","title":"Hydrate","message":"Water."}]',
+        ];
+      expect(await title(), 'Keep moving');
+      expect(remote.calls, 0);
+    });
+
+    test('another account turning it on does not count', () async {
+      uid = 'bob';
+      await consent.setAllowed(true);
+      uid = 'alice';
+      await expectNothingSent();
+    });
+  });
+
   group('on-device', () {
     const json =
         '[{"emoji":"🚶","title":"Keep moving","message":"Steps on device."},'

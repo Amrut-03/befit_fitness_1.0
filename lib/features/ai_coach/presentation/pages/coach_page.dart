@@ -1,6 +1,8 @@
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
 import 'package:fitness_app/core/widgets/app_header.dart';
+import 'package:fitness_app/core/widgets/cloud_ai_consent_card.dart';
 import 'package:fitness_app/features/diet/presentation/bloc/diet_bloc.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_bloc.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
@@ -118,6 +120,7 @@ class _CoachPageState extends State<CoachPage> {
     final modelReady = context.select<OnDeviceModelCubit, bool>(
       (c) => c.state.isReady,
     );
+    final cloudAllowed = context.watch<CloudAiConsentCubit>().state;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppHeader(
@@ -156,6 +159,8 @@ class _CoachPageState extends State<CoachPage> {
                   padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
                   children: [
                     const OnDeviceModelCard(),
+                    if (!modelReady && !cloudAllowed)
+                      const CloudAiConsentCard(),
                     if (state.messages.isEmpty)
                       _Welcome(onPick: _send)
                     else

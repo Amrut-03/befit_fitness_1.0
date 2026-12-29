@@ -1,12 +1,12 @@
-import 'package:fitness_app/core/l10n/profile_labels.dart';
 import 'package:fitness_app/core/l10n/l10n.dart';
+import 'package:fitness_app/core/l10n/profile_labels.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
-import 'package:fitness_app/features/profile/presentation/widgets/profile_text_field.dart';
+import 'package:fitness_app/core/utils/decimal_input.dart';
 import 'package:fitness_app/core/widgets/app_header.dart';
 import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
-import 'package:fitness_app/features/onboarding/domain/utils/macros_calculator.dart';
 import 'package:fitness_app/features/profile/domain/entities/profile_entity.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:fitness_app/features/profile/presentation/widgets/profile_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,6 +32,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late String goal;
 
   late String gender;
+
+  late String activityLevel;
+
+  bool _saving = false;
+
+  static const _genders = ['Male', 'Female', 'Prefer Not To Say'];
+
+  static const _activityLevels = [
+    'Sedentary',
+    'Lightly Active',
+    'Active',
+    'Athlete',
+  ];
+
   final List<String> goals = [
     'Build Muscle',
     'Lose Weight',
@@ -49,13 +63,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _weightController = TextEditingController(
       text: widget.profile.weight == 0
           ? ''
-          : widget.profile.weight.round().toString(),
+          : formatDecimal(widget.profile.weight, digits: 2),
     );
 
     _heightController = TextEditingController(
       text: widget.profile.height == 0
           ? ''
-          : widget.profile.height.round().toString(),
+          : formatDecimal(widget.profile.height, digits: 2),
     );
 
     _ageController = TextEditingController(
@@ -69,211 +83,209 @@ class _EditProfilePageState extends State<EditProfilePage> {
         : goals.first;
 
     gender = widget.profile.gender;
+
+    activityLevel = widget.profile.activityLevel;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _weightController.dispose();
+    _heightController.dispose();
+    _ageController.dispose();
+    super.dispose();
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+        ),
+      );
+  }
+
+  void _save() {
+    final weight = parseDecimal(_weightController.text);
+    final height = parseDecimal(_heightController.text);
+    final age = int.tryParse(_ageController.text.trim());
+
+    if (weight == null || !ProfileLimits.isValidWeight(weight)) {
+      return _showError(context.l10n.profileInvalidWeight);
+    }
+    if (height == null || !ProfileLimits.isValidHeight(height)) {
+      return _showError(context.l10n.profileInvalidHeight);
+    }
+    if (age == null || !ProfileLimits.isValidAge(age)) {
+      return _showError(context.l10n.profileInvalidAge);
+    }
+
+    final goals = GoalCalculator.dailyGoals(
+      goal: goal,
+      gender: gender,
+      weight: weight,
+      height: height,
+      age: age,
+      activityLevel: activityLevel,
+    );
+
+    setState(() => _saving = true);
+
+    context.read<ProfileBloc>().add(
+      UpdateProfileEvent(
+        ProfileEntity(
+          name: _nameController.text.trim(),
+          email: widget.profile.email,
+          goal: goal,
+          streak: widget.profile.streak,
+          weight: weight,
+          height: height,
+          age: age.toDouble(),
+          gender: gender,
+          photoUrl: widget.profile.photoUrl,
+          dailyStepGoal: goals.steps,
+          dailyCalorieGoal: goals.calories,
+          proteinGoal: goals.protein,
+          carbsGoal: goals.carbs,
+          fatGoal: goals.fat,
+          activityLevel: activityLevel,
+        ),
+      ),
+    );
+  }
+
+  /// Closes the page only once the save has gone through.
+  void _onProfileState(BuildContext context, ProfileState state) {
+    if (!_saving) return;
+    if (state is ProfileLoaded) {
+      _saving = false;
+      Navigator.pop(context);
+    } else if (state is ProfileError) {
+      setState(() => _saving = false);
+      _showError(state.message);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppHeader(title: context.l10n.profileEdit),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: CircleAvatar(
-                radius: 52.r,
-                backgroundColor: AppColors.primary,
-                child: Text(
-                  _nameController.text.trim().isNotEmpty
-                      ? _nameController.text.trim()[0].toUpperCase()
-                      : "A",
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 38.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 30.h),
-            _label(context.l10n.profileFullName),
-            ProfileTextField(
-              controller: _nameController,
-              hint: context.l10n.profileEnterName,
-            ),
-            SizedBox(height: 18.h),
-            _label(context.l10n.profileGoal),
-            _dropdown(),
-            SizedBox(height: 18.h),
-            _label(context.l10n.profileWeightKg),
-            ProfileTextField(
-              controller: _weightController,
-              hint: context.l10n.profileEnterWeight,
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: 18.h),
-            _label(context.l10n.profileHeightCm),
-            ProfileTextField(
-              controller: _heightController,
-              hint: context.l10n.profileEnterHeight,
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: 18.h),
-            _label(context.l10n.metricAge),
-            ProfileTextField(
-              controller: _ageController,
-              hint: context.l10n.profileEnterAge,
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: 18.h),
-            _label(context.l10n.profileGender),
-            SizedBox(height: 10.h),
-            Row(
-              children: [
-                _genderButton("Male"),
-                SizedBox(width: 12.w),
-                _genderButton("Female"),
-              ],
-            ),
-            SizedBox(height: 40.h),
-            SizedBox(
-              width: double.infinity,
-              height: 55.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
+    return BlocListener<ProfileBloc, ProfileState>(
+      listener: _onProfileState,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppHeader(title: context.l10n.profileEdit),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.all(20.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: CircleAvatar(
+                  radius: 52.r,
                   backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18.r),
-                  ),
-                ),
-                onPressed: () async {
-                  final weightText = _weightController.text.trim();
-
-                  final heightText = _heightController.text.trim();
-
-                  final ageText = _ageController.text.trim();
-
-                  if (weightText.isEmpty ||
-                      double.tryParse(weightText) == null) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.l10n.profileInvalidWeight),
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                    return;
-                  }
-
-                  if (heightText.isEmpty ||
-                      double.tryParse(heightText) == null) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.l10n.profileInvalidHeight),
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                    return;
-                  }
-
-                  if (ageText.isEmpty ||
-                      int.tryParse(ageText) == null ||
-                      int.parse(ageText) <= 0) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.l10n.profileInvalidAge),
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                    return;
-                  }
-
-                  final weight = double.parse(weightText);
-
-                  final height = double.parse(heightText);
-
-                  final age = int.parse(ageText);
-
-                  if (weight <= 0 || height <= 0) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.l10n.profilePositiveValues),
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                    return;
-                  }
-
-                  final stepGoal = GoalCalculator.calculateStepGoal(
-                    goal,
-                    widget.profile.activityLevel,
-                  );
-
-                  final calorieGoal = GoalCalculator.calculateDailyCalories(
-                    gender: gender,
-                    weight: weight,
-                    height: height,
-                    age: age,
-                    activityLevel: widget.profile.activityLevel,
-                  );
-
-                  final macros = MacroCalculator.calculate(
-                    calories: calorieGoal,
-                    goal: goal,
-                  );
-
-                  final updatedProfile = ProfileEntity(
-                    name: _nameController.text.trim(),
-                    email: widget.profile.email,
-                    goal: goal,
-                    streak: widget.profile.streak,
-                    weight: weight,
-                    height: height,
-                    age: age.toDouble(),
-                    gender: gender,
-                    photoUrl: widget.profile.photoUrl,
-                    dailyStepGoal: stepGoal,
-                    dailyCalorieGoal: calorieGoal,
-                    proteinGoal: macros["protein"]!.round(),
-                    carbsGoal: macros["carbs"]!.round(),
-                    fatGoal: macros["fat"]!.round(),
-                    activityLevel: widget.profile.activityLevel,
-                  );
-
-                  context.read<ProfileBloc>().add(
-                    UpdateProfileEvent(updatedProfile),
-                  );
-
-                  await Future.delayed(const Duration(milliseconds: 200));
-
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-                child: Text(
-                  context.l10n.profileSave,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
+                  child: Text(
+                    _nameController.text.trim().isNotEmpty
+                        ? _nameController.text.trim()[0].toUpperCase()
+                        : "A",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 38.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+              SizedBox(height: 30.h),
+              _label(context.l10n.profileFullName),
+              ProfileTextField(
+                controller: _nameController,
+                hint: context.l10n.profileEnterName,
+              ),
+              SizedBox(height: 18.h),
+              _label(context.l10n.profileGoal),
+              _dropdown(
+                value: goal,
+                items: goals,
+                labelOf: (e) => e == 'Fitness Goal'
+                    ? context.l10n.goalFitnessGoal
+                    : goalLabel(context.l10n, e),
+                onChanged: (value) => setState(() => goal = value),
+              ),
+              SizedBox(height: 18.h),
+              _label(context.l10n.profileWeightKg),
+              ProfileTextField(
+                controller: _weightController,
+                hint: context.l10n.profileEnterWeight,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+              SizedBox(height: 18.h),
+              _label(context.l10n.profileHeightCm),
+              ProfileTextField(
+                controller: _heightController,
+                hint: context.l10n.profileEnterHeight,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+              SizedBox(height: 18.h),
+              _label(context.l10n.metricAge),
+              ProfileTextField(
+                controller: _ageController,
+                hint: context.l10n.profileEnterAge,
+                keyboardType: TextInputType.number,
+              ),
+              SizedBox(height: 18.h),
+              _label(context.l10n.profileGender),
+              SizedBox(height: 10.h),
+              Row(
+                children: [
+                  for (final (i, g) in _genders.indexed) ...[
+                    if (i > 0) SizedBox(width: 12.w),
+                    _genderButton(g),
+                  ],
+                ],
+              ),
+              SizedBox(height: 18.h),
+              _label(context.l10n.calcActivityLevel),
+              _dropdown(
+                value: activityLevel,
+                items: {..._activityLevels, activityLevel},
+                labelOf: (e) => activityLabel(context.l10n, e),
+                onChanged: (value) => setState(() => activityLevel = value),
+              ),
+              SizedBox(height: 18.h),
+              Text(
+                context.l10n.goalsMedicalNote,
+                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+              ),
+              SizedBox(height: 40.h),
+              SizedBox(
+                width: double.infinity,
+                height: 55.h,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18.r),
+                    ),
+                  ),
+                  onPressed: _saving ? null : _save,
+                  child: Text(
+                    context.l10n.profileSave,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -293,7 +305,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _dropdown() {
+  Widget _dropdown({
+    required String value,
+    required Iterable<String> items,
+    required String Function(String) labelOf,
+    required ValueChanged<String> onChanged,
+  }) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
@@ -303,27 +320,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           dropdownColor: AppColors.surfaceHigh,
-          value: goal,
+          value: value,
           isExpanded: true,
           style: const TextStyle(color: Colors.white),
-          items: goals.map((e) {
-            return DropdownMenuItem(
-              value: e,
-              child: Text(
-                e == 'Fitness Goal'
-                    ? context.l10n.goalFitnessGoal
-                    : goalLabel(context.l10n, e),
-              ),
-            );
-          }).toList(),
-          onChanged: (value) {
-            if (value == null) {
-              return;
-            }
-
-            setState(() {
-              goal = value;
-            });
+          items: [
+            for (final e in items)
+              DropdownMenuItem(value: e, child: Text(labelOf(e))),
+          ],
+          onChanged: (v) {
+            if (v != null) onChanged(v);
           },
         ),
       ),
@@ -345,7 +350,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             });
           },
           child: Container(
-            padding: EdgeInsets.symmetric(vertical: 14.h),
+            padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 6.w),
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.primary
@@ -355,6 +360,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             child: Center(
               child: Text(
                 genderLabel(context.l10n, value),
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: isSelected ? Colors.black : Colors.white,
                   fontWeight: FontWeight.bold,

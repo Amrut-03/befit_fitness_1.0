@@ -21,6 +21,13 @@ class AIInsightsRemoteDatasource {
 
   static const int _insightCount = 4;
 
+  /// Shared by the cloud and on-device prompts.
+  static const safetyRules =
+      'If the BMI is below 18.5, never encourage weight loss, eating less or '
+      'burning more calories; suggest nourishing food, rest and talking to '
+      'a doctor. Never suggest eating under 1200 kcal a day. A BMI of 0 '
+      'means it is unknown.';
+
   /// Builds the Gemini model configured to return a JSON array of insights.
   static GenerativeModel createModel() {
     return FirebaseAI.googleAI().generativeModel(
@@ -28,7 +35,7 @@ class AIInsightsRemoteDatasource {
       systemInstruction: Content.system(
         'You are a professional fitness coach inside the BeFit app. '
         'Write short, motivational, premium-toned insights based only on the '
-        'data provided. Never give medical diagnoses.',
+        'data provided. Never give medical diagnoses. $safetyRules',
       ),
       generationConfig: GenerationConfig(
         temperature: 0.7,

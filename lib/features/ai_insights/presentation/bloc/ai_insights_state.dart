@@ -4,6 +4,9 @@ abstract class AIInsightsState {}
 
 class AIInsightsInitial extends AIInsightsState {}
 
+/// Nothing was sent: the user hasn't turned cloud AI on.
+class AIInsightsConsentRequired extends AIInsightsState {}
+
 class AIInsightsLoading extends AIInsightsState {}
 
 class AIInsightsLoaded extends AIInsightsState {

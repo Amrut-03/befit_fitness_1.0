@@ -1,5 +1,6 @@
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/core/utils/decimal_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -115,13 +116,13 @@ class MacroInputField extends StatelessWidget {
           SizedBox(height: 14.h),
           TextFormField(
             controller: controller,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return null;
               }
 
-              final parsed = double.tryParse(value);
+              final parsed = parseDecimal(value);
 
               if (parsed == null || parsed < 0) {
                 return context.l10n.foodValidNumber;

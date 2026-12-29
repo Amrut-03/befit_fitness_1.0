@@ -16,7 +16,7 @@ class CalculatorTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
-      keyboardType: TextInputType.number,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         hintText: hint,

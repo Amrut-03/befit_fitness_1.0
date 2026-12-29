@@ -21,7 +21,13 @@ class CalculateProteinEvent extends HealthCalculatorEvent {
 
   final String goal;
 
-  CalculateProteinEvent({required this.weight, required this.goal});
+  final double? height;
+
+  CalculateProteinEvent({
+    required this.weight,
+    required this.goal,
+    this.height,
+  });
 }
 
 class CalculateCaloriesEvent extends HealthCalculatorEvent {

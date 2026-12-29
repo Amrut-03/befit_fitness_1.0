@@ -1,14 +1,16 @@
-import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/di/injection_container.dart';
-import 'package:fitness_app/features/health_calculator/presentation/widgets/calculator_inputs.dart';
-import 'package:fitness_app/features/health_calculator/presentation/widgets/calculator_result_card.dart';
+import 'package:fitness_app/core/l10n/l10n.dart';
+import 'package:fitness_app/core/l10n/profile_labels.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/core/utils/decimal_input.dart';
 import 'package:fitness_app/core/widgets/app_header.dart';
 import 'package:fitness_app/features/health_calculator/presentation/bloc/health_calculator_bloc.dart';
+import 'package:fitness_app/features/health_calculator/presentation/widgets/calculator_inputs.dart';
+import 'package:fitness_app/features/health_calculator/presentation/widgets/calculator_result_card.dart';
+import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fitness_app/core/l10n/profile_labels.dart';
 
 import '../calculator_labels.dart';
 
@@ -149,63 +151,7 @@ class _HealthCalculatorPageState extends State<HealthCalculatorPage> {
                         ),
                       ),
                       onPressed: () {
-                        final bloc = context.read<HealthCalculatorBloc>();
-
-                        if (widget.type == "BMI") {
-                          final weight = double.tryParse(weightController.text);
-                          final height = double.tryParse(heightController.text);
-                          if (weight == null ||
-                              height == null ||
-                              weight <= 0 ||
-                              height <= 0) {
-                            _showError(
-                              context,
-                              context.l10n.calcErrWeightHeight,
-                            );
-                            return;
-                          }
-                          bloc.add(
-                            CalculateBMIEvent(weight: weight, height: height),
-                          );
-                        } else if (widget.type == "Water Intake") {
-                          final weight = double.tryParse(weightController.text);
-                          if (weight == null || weight <= 0) {
-                            _showError(context, context.l10n.calcErrWeight);
-                            return;
-                          }
-                          bloc.add(CalculateWaterEvent(weight: weight));
-                        } else if (widget.type == "Protein") {
-                          final weight = double.tryParse(weightController.text);
-                          if (weight == null || weight <= 0) {
-                            _showError(context, context.l10n.calcErrWeight);
-                            return;
-                          }
-                          bloc.add(
-                            CalculateProteinEvent(weight: weight, goal: goal),
-                          );
-                        } else {
-                          final weight = double.tryParse(weightController.text);
-                          final height = double.tryParse(heightController.text);
-                          final age = int.tryParse(ageController.text);
-                          if (weight == null ||
-                              height == null ||
-                              weight <= 0 ||
-                              height <= 0 ||
-                              age == null ||
-                              age <= 0) {
-                            _showError(context, context.l10n.calcErrAll);
-                            return;
-                          }
-                          bloc.add(
-                            CalculateCaloriesEvent(
-                              weight: weight,
-                              height: height,
-                              age: age,
-                              gender: gender,
-                              activity: activity,
-                            ),
-                          );
-                        }
+                        _calculate(context);
                       },
                       child: Text(
                         context.l10n.calcCalculate,
@@ -220,6 +166,12 @@ class _HealthCalculatorPageState extends State<HealthCalculatorPage> {
                   SizedBox(height: 30.h),
                   if (state is HealthCalculatorLoaded)
                     CalculatorResultCard(state),
+                  SizedBox(height: 16.h),
+                  Text(
+                    context.l10n.goalsMedicalNote,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                  ),
                 ],
               ),
             );
@@ -263,6 +215,44 @@ class _HealthCalculatorPageState extends State<HealthCalculatorPage> {
     );
   }
 
+  /// [context] is below the page's BlocProvider.
+  void _calculate(BuildContext context) {
+    final bloc = context.read<HealthCalculatorBloc>();
+    final weight = parseDecimal(weightController.text);
+    final height = parseDecimal(heightController.text);
+    final age = int.tryParse(ageController.text.trim());
+
+    if (weight == null || !ProfileLimits.isValidWeight(weight)) {
+      return _showError(context, context.l10n.profileInvalidWeight);
+    }
+    if (widget.type == "Water Intake") {
+      return bloc.add(CalculateWaterEvent(weight: weight));
+    }
+    if (height == null || !ProfileLimits.isValidHeight(height)) {
+      return _showError(context, context.l10n.profileInvalidHeight);
+    }
+    if (widget.type == "BMI") {
+      return bloc.add(CalculateBMIEvent(weight: weight, height: height));
+    }
+    if (widget.type == "Protein") {
+      return bloc.add(
+        CalculateProteinEvent(weight: weight, height: height, goal: goal),
+      );
+    }
+    if (age == null || !ProfileLimits.isValidAge(age)) {
+      return _showError(context, context.l10n.profileInvalidAge);
+    }
+    bloc.add(
+      CalculateCaloriesEvent(
+        weight: weight,
+        height: height,
+        age: age,
+        gender: gender,
+        activity: activity,
+      ),
+    );
+  }
+
   void _showError(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -275,7 +265,7 @@ class _HealthCalculatorPageState extends State<HealthCalculatorPage> {
 
   bool _needsWeight() => true;
 
-  bool _needsHeight() => widget.type == "BMI" || widget.type == "Calories";
+  bool _needsHeight() => widget.type != "Water Intake";
 
   bool _needsAge() => widget.type == "Calories";
 

@@ -1,11 +1,12 @@
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/l10n/profile_labels.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
-import 'package:fitness_app/features/food_item/presentation/widgets/food_form_fields.dart';
+import 'package:fitness_app/core/utils/decimal_input.dart';
 import 'package:fitness_app/core/widgets/app_header.dart';
 import 'package:fitness_app/features/food_item/domain/entities/food_items_entity.dart';
 import 'package:fitness_app/features/food_item/presentation/bloc/food_item_bloc.dart';
 import 'package:fitness_app/features/food_item/presentation/bloc/food_item_event.dart';
+import 'package:fitness_app/features/food_item/presentation/widgets/food_form_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -51,7 +52,10 @@ class _ManualFoodEntryPageState extends State<ManualFoodEntryPage> {
 
       _fatController.text = widget.item!.fat?.toString() ?? '';
 
-      _quantityController.text = widget.item?.quantity.toString() ?? '100';
+      _quantityController.text = formatDecimal(
+        widget.item!.quantity ?? 100,
+        digits: 2,
+      );
 
       _selectedUnit = widget.item?.unit ?? 'g';
     }
@@ -65,6 +69,7 @@ class _ManualFoodEntryPageState extends State<ManualFoodEntryPage> {
     _proteinController.dispose();
     _carbsController.dispose();
     _fatController.dispose();
+    _quantityController.dispose();
     super.dispose();
   }
 
@@ -77,14 +82,14 @@ class _ManualFoodEntryPageState extends State<ManualFoodEntryPage> {
       id: widget.item?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       brand: _brandController.text.trim(),
-      calories: double.tryParse(_caloriesController.text) ?? 0,
-      protein: double.tryParse(_proteinController.text) ?? 0,
-      carbs: double.tryParse(_carbsController.text) ?? 0,
-      fat: double.tryParse(_fatController.text) ?? 0,
+      calories: parseDecimal(_caloriesController.text) ?? 0,
+      protein: parseDecimal(_proteinController.text) ?? 0,
+      carbs: parseDecimal(_carbsController.text) ?? 0,
+      fat: parseDecimal(_fatController.text) ?? 0,
       source: widget.item?.source ?? "manual",
       barcode: widget.item?.barcode,
       createdAt: widget.item?.createdAt ?? DateTime.now(),
-      quantity: double.tryParse(_quantityController.text) ?? 100,
+      quantity: parseDecimal(_quantityController.text) ?? 100,
       unit: _selectedUnit,
     );
 
@@ -205,7 +210,7 @@ class _ManualFoodEntryPageState extends State<ManualFoodEntryPage> {
                             return null;
                           }
 
-                          final parsed = double.tryParse(value);
+                          final parsed = parseDecimal(value);
 
                           if (parsed == null || parsed <= 0) {
                             return context.l10n.foodPositiveNumber;

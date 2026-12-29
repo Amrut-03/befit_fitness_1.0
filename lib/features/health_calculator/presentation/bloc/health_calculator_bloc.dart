@@ -71,7 +71,11 @@ class HealthCalculatorBloc
 
     Emitter<HealthCalculatorState> emit,
   ) async {
-    final result = calculateProtein(weight: event.weight, goal: event.goal);
+    final result = calculateProtein(
+      weight: event.weight,
+      height: event.height,
+      goal: event.goal,
+    );
 
     emit(HealthCalculatorLoaded(await result));
   }

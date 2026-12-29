@@ -1,7 +1,8 @@
-import 'package:fitness_app/core/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
+import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/features/ai_insights/presentation/bloc/ai_insights_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -77,6 +78,9 @@ class CoachBloc extends Bloc<CoachEvent, CoachState> {
   static bool isRateLimitError(Object e) => _rateLimited.hasMatch('$e');
 
   static String _failureMessage(Object e) {
+    if (e is CloudAiConsentRequiredException) {
+      return AppLocale.l10n.coachNeedsConsent;
+    }
     if (AIInsightsBloc.isOfflineError(e)) return offlineMessage;
     if (isRateLimitError(e)) return busyMessage;
     return errorMessage;

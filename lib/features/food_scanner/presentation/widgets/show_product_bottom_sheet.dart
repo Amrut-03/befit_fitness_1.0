@@ -52,6 +52,11 @@ Future<void> showProductBottomSheet(
                 style: TextStyle(color: Colors.white54, fontSize: 13.sp),
               ),
             SizedBox(height: 24.h),
+            Text(
+              context.l10n.foodPer('100', 'g'),
+              style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+            ),
+            SizedBox(height: 8.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -109,8 +114,14 @@ Future<void> showProductBottomSheet(
 
                   context.read<FoodItemsBloc>().add(SaveFoodItems(food));
 
+                  // Saving a food doesn't log it, so say what happens next.
+                  final messenger = ScaffoldMessenger.of(context);
+                  final message = context.l10n.foodScannedSaved;
+
                   context.pop();
                   context.pop();
+
+                  messenger.showSnackBar(SnackBar(content: Text(message)));
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

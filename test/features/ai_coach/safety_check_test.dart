@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/ai/on_device_llm.dart';
 import 'package:fitness_app/features/ai_coach/data/datasources/safety_check_cloud_datasource.dart';
 import 'package:fitness_app/features/ai_coach/data/repositories/coach_safety_checker_impl.dart';
@@ -14,6 +15,7 @@ import 'package:fitness_app/features/ai_coach/domain/services/safety_check_promp
 import 'package:fitness_app/features/ai_coach/domain/usecases/ask_coach.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../core/ai/fake_cloud_ai_consent.dart';
 import 'fake_on_device_llm.dart';
 import 'fake_safety_checker.dart';
 
@@ -52,12 +54,14 @@ void main() {
   group('CoachSafetyCheckerImpl', () {
     late FakeOnDeviceLlm llm;
     late List<String> cloudPrompts;
+    late CloudAiConsentStore consent;
     late Future<String?> Function() cloud;
 
     CoachSafetyCheckerImpl checker({int attempts = 1}) =>
         CoachSafetyCheckerImpl(
           cloudAttempts: attempts,
           onDevice: llm,
+          consent: consent,
           cloudTimeout: const Duration(milliseconds: 20),
           cloud: SafetyCheckCloudDatasource((p) {
             cloudPrompts.add(p);
@@ -65,7 +69,8 @@ void main() {
           }),
         );
 
-    setUp(() {
+    setUp(() async {
+      consent = await consentStore(allowed: true);
       llm = FakeOnDeviceLlm();
       cloudPrompts = [];
       cloud = () async => '"professional"';
@@ -115,6 +120,22 @@ void main() {
           : Future.value('emergency');
       expect(await checker(attempts: 2).check('q'), SafetyVerdict.emergency);
       expect(cloudPrompts, ['q', 'q'].map(SafetyCheckPrompt.build));
+    });
+
+    test('turning cloud AI off during a timed-out attempt stops the '
+        'retry', () async {
+      cloud = () {
+        if (cloudPrompts.length == 1) {
+          consent.setAllowed(false).ignore();
+          return Completer<String?>().future;
+        }
+        return Future.value('safe');
+      };
+      await expectLater(
+        checker(attempts: 2).check('q'),
+        throwsA(isA<CloudAiConsentRequiredException>()),
+      );
+      expect(cloudPrompts, hasLength(1), reason: 'sent after consent ended');
     });
 
     test('two timeouts in a row throw', () async {

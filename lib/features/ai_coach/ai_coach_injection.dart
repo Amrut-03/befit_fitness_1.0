@@ -17,7 +17,7 @@ import 'presentation/cubit/on_device_model_cubit.dart';
 void registerAiCoachDependencies(GetIt sl) {
   sl.registerLazySingleton(CoachCloudDatasource.gemini);
   sl.registerLazySingleton<CoachRepository>(
-    () => CoachRepositoryImpl(onDevice: sl(), cloud: sl()),
+    () => CoachRepositoryImpl(onDevice: sl(), cloud: sl(), consent: sl()),
   );
   sl.registerLazySingleton(SafetyCheckCloudDatasource.gemini);
   sl.registerLazySingleton<CoachSafetyChecker>(
@@ -26,10 +26,11 @@ void registerAiCoachDependencies(GetIt sl) {
         ? CoachSafetyCheckerImpl(
             onDevice: sl(),
             cloud: sl(),
+            consent: sl(),
             cloudTimeout: const Duration(seconds: 7),
             cloudAttempts: 2,
           )
-        : CoachSafetyCheckerImpl(onDevice: sl(), cloud: sl()),
+        : CoachSafetyCheckerImpl(onDevice: sl(), cloud: sl(), consent: sl()),
   );
   sl.registerLazySingleton(
     () => AskCoach.localized(

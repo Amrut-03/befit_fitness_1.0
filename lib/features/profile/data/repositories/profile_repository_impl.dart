@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
 import 'package:fitness_app/features/profile/data/datasources/local/profile_local_datasources.dart';
 import 'package:fitness_app/features/profile/data/datasources/remote/profile_remote_datasources.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/profile_entity.dart';
-
 import '../../domain/repositories/profile_repository.dart';
-
 import '../models/profile_model.dart';
 
 class ProfileRepositoryImpl implements ProfileRepository {
@@ -14,6 +16,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileRemoteDatasource remoteDatasource;
 
   final FirebaseAuth auth;
+
+  static const _saveTimeout = Duration(seconds: 5);
 
   ProfileRepositoryImpl(this.localDatasource, this.remoteDatasource, this.auth);
 
@@ -28,9 +32,19 @@ class ProfileRepositoryImpl implements ProfileRepository {
     final remoteProfile = await remoteDatasource.getProfile(uid);
 
     if (remoteProfile != null) {
-      await localDatasource.saveProfile(remoteProfile);
+      final profile = _withCurrentGoals(remoteProfile);
+      await localDatasource.saveProfile(profile);
 
-      return remoteProfile;
+      if (profile != remoteProfile) {
+        // Not awaited: Firestore queues the write while offline.
+        unawaited(
+          remoteDatasource.updateProfile(uid, profile).catchError((Object e) {
+            debugPrint('Saving recalculated goals failed: ${e.runtimeType}');
+          }),
+        );
+      }
+
+      return profile;
     }
 
     final localProfile = await localDatasource.getProfile();
@@ -70,6 +84,27 @@ class ProfileRepositoryImpl implements ProfileRepository {
     );
   }
 
+  /// Goals are stored with the profile, so profiles saved by an older version
+  /// still hold targets from its formulas. They're always derived, never
+  /// typed in, so recalculating them loses nothing.
+  static ProfileModel _withCurrentGoals(ProfileModel p) {
+    if (!ProfileLimits.isValidWeight(p.weight) ||
+        !ProfileLimits.isValidHeight(p.height) ||
+        !ProfileLimits.isValidAge(p.age)) {
+      return p;
+    }
+    return p.withGoals(
+      GoalCalculator.dailyGoals(
+        goal: p.goal,
+        gender: p.gender,
+        weight: p.weight,
+        height: p.height,
+        age: p.age.round(),
+        activityLevel: p.activityLevel,
+      ),
+    );
+  }
+
   @override
   Future<void> updateProfile(ProfileEntity profile) async {
     final uid = auth.currentUser?.uid;
@@ -106,7 +141,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
       activityLevel: profile.activityLevel,
     );
 
-    await remoteDatasource.updateProfile(uid, model);
+    try {
+      await remoteDatasource.updateProfile(uid, model).timeout(_saveTimeout);
+    } on TimeoutException {
+      // Offline: Firestore has the write queued and serves it from its own
+      // cache until it syncs, so the change isn't lost.
+    }
 
     await localDatasource.saveProfile(model);
   }

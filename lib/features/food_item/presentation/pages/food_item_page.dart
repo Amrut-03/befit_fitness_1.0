@@ -36,6 +36,28 @@ class _FoodItemsPageState extends State<FoodItemsPage> {
             return const AppLoader();
           }
 
+          if (state.items.isEmpty && state.error != null) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state.error!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => context.read<FoodItemsBloc>().add(
+                      const LoadFoodItems(),
+                    ),
+                    child: Text(context.l10n.commonRetry),
+                  ),
+                ],
+              ),
+            );
+          }
+
           if (state.items.isEmpty) {
             return const EmptyFoodView();
           }

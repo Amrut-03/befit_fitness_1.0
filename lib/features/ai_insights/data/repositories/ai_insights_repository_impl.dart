@@ -1,3 +1,4 @@
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/error/exceptions.dart';
 import 'package:fitness_app/features/ai_insights/data/datasources/local/ai_insights_local_datasource.dart';
 import 'package:fitness_app/features/ai_insights/data/datasources/on_device/ai_insights_on_device_datasource.dart';
@@ -13,6 +14,9 @@ class AIInsightsRepositoryImpl implements AIInsightsRepository {
 
   /// Tried first when the model is downloaded; Gemini is the fallback.
   final AIInsightsOnDeviceDatasource? onDeviceDatasource;
+
+  /// Checked before anything is sent to Gemini.
+  final CloudAiConsentStore consent;
   final String? Function() currentUid;
   final DateTime Function() _now;
 
@@ -23,6 +27,7 @@ class AIInsightsRepositoryImpl implements AIInsightsRepository {
     required this.remoteDatasource,
     required this.localDatasource,
     this.onDeviceDatasource,
+    required this.consent,
     required this.currentUid,
     DateTime Function()? now,
     this.languageCode = _english,
@@ -60,12 +65,15 @@ class AIInsightsRepositoryImpl implements AIInsightsRepository {
         debugPrint('On-device insights failed, using Gemini: $e');
       }
     }
-    insights ??= await remoteDatasource.generateInsights(
-      steps: steps,
-      calories: calories,
-      streak: streak,
-      bmi: bmi,
-    );
+    if (insights == null) {
+      consent.ensureAllowed();
+      insights = await remoteDatasource.generateInsights(
+        steps: steps,
+        calories: calories,
+        streak: streak,
+        bmi: bmi,
+      );
+    }
     await localDatasource.write(
       uid: uid,
       day: today,

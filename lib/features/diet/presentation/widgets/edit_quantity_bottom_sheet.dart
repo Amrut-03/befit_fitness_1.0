@@ -1,6 +1,7 @@
-import 'package:fitness_app/core/l10n/profile_labels.dart';
 import 'package:fitness_app/core/l10n/l10n.dart';
+import 'package:fitness_app/core/l10n/profile_labels.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/core/utils/decimal_input.dart';
 import 'package:fitness_app/features/diet/domain/entities/meal_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,7 +12,7 @@ Future<void> showEditQuantityBottomSheet({
   required Function(MealEntity) onUpdated,
 }) async {
   final TextEditingController controller = TextEditingController(
-    text: meal.quantity.toStringAsFixed(0),
+    text: formatDecimal(meal.quantity, digits: 2),
   );
 
   String selectedUnit = meal.unit;
@@ -36,7 +37,9 @@ Future<void> showEditQuantityBottomSheet({
     builder: (_) {
       return StatefulBuilder(
         builder: (context, setModalState) {
-          final quantity = double.tryParse(controller.text) ?? baseQuantity;
+          final typed = parseDecimal(controller.text);
+          final isValid = typed != null && typed > 0;
+          final quantity = isValid ? typed : baseQuantity;
 
           final factor = quantity / baseQuantity;
 
@@ -111,7 +114,9 @@ Future<void> showEditQuantityBottomSheet({
                           TextField(
                             controller: controller,
 
-                            keyboardType: TextInputType.number,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
 
                             style: const TextStyle(color: Colors.white),
 
@@ -120,6 +125,10 @@ Future<void> showEditQuantityBottomSheet({
                             },
 
                             decoration: InputDecoration(
+                              errorText: isValid
+                                  ? null
+                                  : context.l10n.foodPositiveNumber,
+                              errorMaxLines: 2,
                               filled: true,
 
                               fillColor: Colors.white.withValues(alpha: 0.05),
@@ -161,7 +170,7 @@ Future<void> showEditQuantityBottomSheet({
                           SizedBox(height: 10.h),
 
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 14.w),
+                            padding: EdgeInsets.symmetric(horizontal: 10.w),
 
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.05),
@@ -172,6 +181,7 @@ Future<void> showEditQuantityBottomSheet({
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
                                 value: selectedUnit,
+                                isExpanded: true,
 
                                 dropdownColor: Colors.black,
 
@@ -184,6 +194,8 @@ Future<void> showEditQuantityBottomSheet({
 
                                       child: Text(
                                         foodUnitLabel(context.l10n, unit),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     );
                                   },
@@ -261,25 +273,27 @@ Future<void> showEditQuantityBottomSheet({
                   width: double.infinity,
                   height: 56.h,
                   child: ElevatedButton(
-                    onPressed: () {
-                      final updatedMeal = meal.copyWith(
-                        quantity: quantity,
+                    onPressed: !isValid
+                        ? null
+                        : () {
+                            final updatedMeal = meal.copyWith(
+                              quantity: quantity,
 
-                        unit: selectedUnit,
+                              unit: selectedUnit,
 
-                        calories: updatedCalories,
+                              calories: updatedCalories,
 
-                        protein: updatedProtein,
+                              protein: updatedProtein,
 
-                        carbs: updatedCarbs,
+                              carbs: updatedCarbs,
 
-                        fat: updatedFat,
-                      );
+                              fat: updatedFat,
+                            );
 
-                      onUpdated(updatedMeal);
+                            onUpdated(updatedMeal);
 
-                      Navigator.pop(context);
-                    },
+                            Navigator.pop(context);
+                          },
 
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,

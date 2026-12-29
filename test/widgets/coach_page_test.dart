@@ -1,5 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/ai/on_device_llm.dart';
+import 'package:fitness_app/core/widgets/cloud_ai_consent_card.dart';
 import 'package:fitness_app/features/ai_coach/domain/entities/coach_message.dart';
 import 'package:fitness_app/features/ai_coach/presentation/bloc/coach_bloc.dart';
 import 'package:fitness_app/features/ai_coach/presentation/cubit/on_device_model_cubit.dart';
@@ -48,11 +50,14 @@ class _Diet extends MockBloc<DietEvent, DietState> implements DietBloc {}
 class _Report extends MockBloc<WeeklyReportEvent, WeeklyReportState>
     implements WeeklyReportBloc {}
 
+class _Consent extends MockCubit<bool> implements CloudAiConsentCubit {}
+
 void main() {
   late _Coach coach;
   late _Model model;
   late _Report report;
   late _Water water;
+  late _Consent consent;
 
   setUpAll(() {
     registerFallbackValue(const CoachStopRequested());
@@ -66,11 +71,15 @@ void main() {
     OnDeviceModelState modelState = const OnDeviceModelState(
       status: OnDeviceModelStatus.notDownloaded,
     ),
+    bool cloudAllowed = true,
   }) async {
     coach = _Coach();
     model = _Model();
     report = _Report();
     water = _Water();
+    consent = _Consent();
+    when(() => consent.state).thenReturn(cloudAllowed);
+    when(() => consent.setAllowed(any())).thenAnswer((_) async {});
     final profile = _Profile();
     final health = _Health();
     final streak = _Streak();
@@ -116,6 +125,7 @@ void main() {
           BlocProvider<StreakBloc>.value(value: streak),
           BlocProvider<WaterIntakeBloc>.value(value: water),
           BlocProvider<WeeklyReportBloc>.value(value: report),
+          BlocProvider<CloudAiConsentCubit>.value(value: consent),
           BlocProvider<DietBloc>.value(value: diet),
         ],
         child: const CoachPage(),
@@ -182,6 +192,30 @@ void main() {
     expect(find.text('Run the coach offline'), findsNothing);
   });
 
+  testWidgets('asks for cloud consent while it is off', (t) async {
+    await pump(t, cloudAllowed: false);
+
+    expect(find.byType(CloudAiConsentCard), findsOneWidget);
+    await t.ensureVisible(find.text('Turn on'));
+    await t.pump();
+    await t.tap(find.text('Turn on'));
+    verify(() => consent.setAllowed(true)).called(1);
+  });
+
+  testWidgets('no consent card once allowed', (t) async {
+    await pump(t);
+    expect(find.byType(CloudAiConsentCard), findsNothing);
+  });
+
+  testWidgets('no consent card when the on-device model is ready', (t) async {
+    await pump(
+      t,
+      cloudAllowed: false,
+      modelState: const OnDeviceModelState(status: OnDeviceModelStatus.ready),
+    );
+    expect(find.byType(CloudAiConsentCard), findsNothing);
+  });
+
   testWidgets('messages, source labels and stop while generating', (t) async {
     await pump(
       t,
@@ -214,6 +248,18 @@ void main() {
     final semantics = t.ensureSemantics();
     await pump(t);
     await expectAccessible(t, semantics);
+  });
+
+  testWidgets('consent off: accessible', (t) async {
+    final semantics = t.ensureSemantics();
+    await pump(t, cloudAllowed: false);
+    await expectAccessible(t, semantics);
+  });
+
+  testWidgets('consent off at the largest text size: no overflow', (t) async {
+    useLargestText(t);
+    await pump(t, cloudAllowed: false);
+    expectNoOverflow(t);
   });
 
   testWidgets('largest text size: no overflow', (t) async {

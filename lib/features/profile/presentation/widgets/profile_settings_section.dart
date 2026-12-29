@@ -1,14 +1,16 @@
-import 'package:fitness_app/core/l10n/locale_cubit.dart';
-import 'package:fitness_app/core/l10n/language_sheet.dart';
-import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/di/injection_container.dart';
+import 'package:fitness_app/core/l10n/l10n.dart';
+import 'package:fitness_app/core/l10n/language_sheet.dart';
+import 'package:fitness_app/core/l10n/locale_cubit.dart';
 import 'package:fitness_app/core/routes/routes.dart';
-import 'package:fitness_app/features/auth/domain/usecases/get_current_user.dart';
-import 'package:fitness_app/features/profile/presentation/widgets/save_progress_tile.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/core/utils/privacy_policy.dart';
+import 'package:fitness_app/core/widgets/cloud_ai_consent_card.dart';
+import 'package:fitness_app/features/auth/domain/usecases/get_current_user.dart';
 import 'package:fitness_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:fitness_app/features/profile/domain/entities/profile_entity.dart';
 import 'package:fitness_app/features/profile/presentation/widgets/delete_account_tile.dart';
+import 'package:fitness_app/features/profile/presentation/widgets/save_progress_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,6 +41,12 @@ class ProfileSettingsSection extends StatelessWidget {
             context.push(Routes.notificationSettings);
           },
         ),
+        const CloudAiTile(),
+        SettingsTile(
+          icon: Icons.privacy_tip,
+          title: context.l10n.privacyPolicy,
+          onTap: () => openPrivacyPolicy(context),
+        ),
         BlocBuilder<LocaleCubit, Locale?>(
           builder: (context, locale) => SettingsTile(
             icon: Icons.translate,
@@ -51,80 +59,82 @@ class ProfileSettingsSection extends StatelessWidget {
         SettingsTile(
           icon: Icons.logout,
           title: context.l10n.profileLogout,
-          onTap: () async {
-            final isGuest = (await sl<GetCurrentUser>()())?.isGuest ?? false;
-            if (!context.mounted) return;
-            final shouldLogout = await showDialog<bool>(
-              context: context,
-              builder: (context) {
-                return AlertDialog(
-                  backgroundColor: const Color(0xFF121212),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24.r),
-                  ),
-                  title: Text(
-                    context.l10n.profileLogout,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  content: Text(
-                    isGuest
-                        ? context.l10n.profileLogoutGuestWarning
-                        : context.l10n.profileLogoutConfirm,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 14.sp,
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context, false);
-                      },
-                      child: Text(
-                        context.l10n.commonCancel,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14.r),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context, true);
-                      },
-                      child: Text(
-                        context.l10n.profileLogout,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            );
-
-            if (shouldLogout == true && context.mounted) {
-              // AuthBloc signs out of Google + Firebase and
-              // clears local data; the router then redirects to
-              // /login and the user-scoped blocs are recreated.
-              context.read<AuthBloc>().add(const AuthLogoutRequested());
-            }
-          },
+          onTap: () => confirmAndLogout(context),
         ),
         const DeleteAccountTile(),
       ],
     );
+  }
+}
+
+/// Asks for confirmation (guests are warned that their data stays behind),
+/// then logs out.
+Future<void> confirmAndLogout(BuildContext context) async {
+  final isGuest = (await sl<GetCurrentUser>()())?.isGuest ?? false;
+  if (!context.mounted) return;
+  final shouldLogout = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: const Color(0xFF121212),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24.r),
+        ),
+        title: Text(
+          context.l10n.profileLogout,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18.sp,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          isGuest
+              ? context.l10n.profileLogoutGuestWarning
+              : context.l10n.profileLogoutConfirm,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.7),
+            fontSize: 14.sp,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, false);
+            },
+            child: Text(
+              context.l10n.commonCancel,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+            ),
+            onPressed: () {
+              Navigator.pop(context, true);
+            },
+            child: Text(
+              context.l10n.profileLogout,
+              style: const TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (shouldLogout == true && context.mounted) {
+    // AuthBloc signs out of Google + Firebase and
+    // clears local data; the router then redirects to
+    // /login and the user-scoped blocs are recreated.
+    context.read<AuthBloc>().add(const AuthLogoutRequested());
   }
 }
 

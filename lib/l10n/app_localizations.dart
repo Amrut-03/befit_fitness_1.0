@@ -499,7 +499,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTerms.
   ///
   /// In en, this message translates to:
-  /// **'By continuing you agree to our\nTerms & Privacy Policy'**
+  /// **'By continuing you confirm that you\'re 18 or older\nand have read our privacy policy'**
   String get loginTerms;
 
   /// No description provided for @authGoogleFailed.
@@ -925,26 +925,86 @@ abstract class AppLocalizations {
   /// No description provided for @profileInvalidWeight.
   ///
   /// In en, this message translates to:
-  /// **'Please enter valid weight'**
+  /// **'Enter a weight between 30 and 250 kg'**
   String get profileInvalidWeight;
 
   /// No description provided for @profileInvalidHeight.
   ///
   /// In en, this message translates to:
-  /// **'Please enter valid height'**
+  /// **'Enter a height between 120 and 230 cm'**
   String get profileInvalidHeight;
 
   /// No description provided for @profileInvalidAge.
   ///
   /// In en, this message translates to:
-  /// **'Please enter valid age'**
+  /// **'Enter an age between 18 and 100'**
   String get profileInvalidAge;
 
-  /// No description provided for @profilePositiveValues.
+  /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Weight and height must be positive values'**
-  String get profilePositiveValues;
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @goalsMedicalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These are general estimates for healthy adults, not medical advice. If you\'re pregnant or have a condition such as diabetes or kidney disease, ask your doctor or a dietitian first.'**
+  String get goalsMedicalNote;
+
+  /// No description provided for @adultsOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BeFit is for adults'**
+  String get adultsOnlyTitle;
+
+  /// No description provided for @adultsOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to be 18 or older to use BeFit. Its goals and AI features are made for adults. If your age is wrong, you can correct it. Otherwise you can delete your account and data here.'**
+  String get adultsOnlyBody;
+
+  /// No description provided for @adultsOnlyFixAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct my age'**
+  String get adultsOnlyFixAge;
+
+  /// No description provided for @cloudAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Google\'s AI?'**
+  String get cloudAiTitle;
+
+  /// No description provided for @cloudAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily insights and the AI Coach use Google Gemini. If you turn this on, BeFit sends Google your steps, calories, streak and BMI for insights. For the coach it also sends your messages, first name, age, gender, body measurements, goals, and food, water and workout totals. This can include data from Health Connect. Google may use it to improve its products, and people may review it. You can turn this off at any time in Profile.'**
+  String get cloudAiBody;
+
+  /// No description provided for @cloudAiTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get cloudAiTurnOn;
+
+  /// No description provided for @cloudAiTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI (Google Gemini)'**
+  String get cloudAiTile;
+
+  /// No description provided for @cloudAiTileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends your fitness data to Google for insights and the coach'**
+  String get cloudAiTileHint;
+
+  /// No description provided for @coachNeedsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on cloud AI above to get an answer. Nothing was sent.'**
+  String get coachNeedsConsent;
 
   /// No description provided for @profileSave.
   ///
@@ -1509,6 +1569,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Diet Plan'**
   String get dietSavePlan;
+
+  /// No description provided for @dietNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your plan a name first'**
+  String get dietNameRequired;
+
+  /// No description provided for @dietDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get dietDiscardTitle;
+
+  /// No description provided for @dietDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan hasn\'t been saved.'**
+  String get dietDiscardBody;
+
+  /// No description provided for @dietDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get dietDiscard;
+
+  /// No description provided for @dietKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get dietKeepEditing;
+
+  /// No description provided for @foodScannedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to My Food Items. Add it to a diet plan to log it.'**
+  String get foodScannedSaved;
 
   /// No description provided for @dietAddFood.
   ///
@@ -2361,24 +2457,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activity Level'**
   String get calcActivityLevel;
-
-  /// No description provided for @calcErrWeightHeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter valid positive weight and height'**
-  String get calcErrWeightHeight;
-
-  /// No description provided for @calcErrWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter valid positive weight'**
-  String get calcErrWeight;
-
-  /// No description provided for @calcErrAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter valid positive weight, height and age'**
-  String get calcErrAll;
 
   /// No description provided for @calcCalculate.
   ///

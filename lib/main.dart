@@ -1,12 +1,13 @@
-import 'package:fitness_app/core/observability/observability.dart';
-import 'package:fitness_app/core/observability/app_analytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:fitness_app/core/accessibility/app_text_scaling.dart';
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/di/injection_container.dart';
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/l10n/locale_cubit.dart';
+import 'package:fitness_app/core/observability/app_analytics.dart';
+import 'package:fitness_app/core/observability/observability.dart';
 import 'package:fitness_app/core/routes/app_router.dart';
 import 'package:fitness_app/core/services/notification_service.dart';
 import 'package:fitness_app/core/services/reminder_sync.dart';
@@ -27,13 +28,13 @@ import 'package:fitness_app/features/notifications/data/models/notification_mode
 import 'package:fitness_app/features/notifications/domain/usecases/save_notification.dart';
 import 'package:fitness_app/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:fitness_app/features/progress_report/presentation/bloc/weekly_report_bloc.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_bloc.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_event.dart';
-import 'package:fitness_app/features/progress_report/presentation/bloc/weekly_report_bloc.dart';
 import 'package:fitness_app/features/water_intake/presentation/bloc/water_intake_bloc.dart';
-import 'package:fitness_app/features/workout/presentation/cubit/workout_session_cubit.dart';
 import 'package:fitness_app/features/workout/presentation/bloc/workout_bloc.dart';
 import 'package:fitness_app/features/workout/presentation/bloc/workout_event.dart';
+import 'package:fitness_app/features/workout/presentation/cubit/workout_session_cubit.dart';
 import 'package:fitness_app/firebase_options.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -158,6 +159,7 @@ class UserScope extends StatelessWidget {
         key: ValueKey(session.uid),
         providers: [
           BlocProvider(create: (_) => sl<OnboardingProfileBloc>()),
+          BlocProvider(create: (_) => sl<CloudAiConsentCubit>()),
           BlocProvider(create: (_) => sl<AIInsightsBloc>()),
           BlocProvider(create: (_) => sl<CoachBloc>()),
           BlocProvider(create: (_) => sl<HomeBloc>()..add(LoadHomeDashboard())),

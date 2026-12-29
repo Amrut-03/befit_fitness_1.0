@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
 import '../../models/food_items_model.dart';
@@ -18,10 +19,19 @@ class FoodItemLocalDataSource {
   Future<List<FoodItemModel>> getCachedFoodItems() async {
     final data = box.get(cacheKey);
 
-    if (data == null) return [];
+    if (data is! List) return [];
 
-    return List<Map<String, dynamic>>.from(
-      data,
-    ).map((e) => FoodItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+    // After a restart Hive returns Map<dynamic, dynamic>, so each entry has to
+    // be converted. The cache only speeds up the first paint: if it can't be
+    // read, the live list still loads.
+    try {
+      return [
+        for (final e in data)
+          FoodItemModel.fromJson(Map<String, dynamic>.from(e as Map)),
+      ];
+    } catch (e) {
+      debugPrint('Food cache unreadable, ignoring it: ${e.runtimeType}');
+      return [];
+    }
   }
 }
