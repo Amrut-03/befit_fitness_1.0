@@ -29,7 +29,8 @@ class AIInsightsOnDeviceDatasource {
   static const _system =
       'You are a professional fitness coach inside the BeFit app. Write '
       'short, motivational insights based only on the data provided. Never '
-      'give medical diagnoses. Reply with JSON only.';
+      'give medical diagnoses. '
+      '${AIInsightsRemoteDatasource.safetyRules} Reply with JSON only.';
 
   Future<bool> get isReady async =>
       await llm.status() == OnDeviceModelStatus.ready;

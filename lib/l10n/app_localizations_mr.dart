@@ -232,7 +232,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get loginTerms =>
-      'पुढे जाऊन तुम्ही आमच्या\nअटी व गोपनीयता धोरणाला संमती देता';
+      'पुढे जाऊन तुम्ही पुष्टी करता की तुमचे वय 18 किंवा जास्त\nआहे आणि तुम्ही आमचे गोपनीयता धोरण वाचले आहे';
 
   @override
   String get authGoogleFailed =>
@@ -455,16 +455,51 @@ class AppLocalizationsMr extends AppLocalizations {
   String get profileGender => 'लिंग';
 
   @override
-  String get profileInvalidWeight => 'कृपया योग्य वजन लिहा';
+  String get profileInvalidWeight => '30 ते 250 किलो दरम्यान वजन टाका';
 
   @override
-  String get profileInvalidHeight => 'कृपया योग्य उंची लिहा';
+  String get profileInvalidHeight => '120 ते 230 सेमी दरम्यान उंची टाका';
 
   @override
-  String get profileInvalidAge => 'कृपया योग्य वय लिहा';
+  String get profileInvalidAge => '18 ते 100 दरम्यान वय टाका';
 
   @override
-  String get profilePositiveValues => 'वजन आणि उंची शून्यापेक्षा जास्त असावी';
+  String get privacyPolicy => 'गोपनीयता धोरण';
+
+  @override
+  String get goalsMedicalNote =>
+      'हे निरोगी प्रौढांसाठीचे सर्वसाधारण अंदाज आहेत, वैद्यकीय सल्ला नाही. तुम्ही गर्भवती असाल किंवा तुम्हाला मधुमेह किंवा किडनीचा आजार यासारखी समस्या असेल, तर आधी डॉक्टर किंवा आहारतज्ज्ञांना विचारा.';
+
+  @override
+  String get adultsOnlyTitle => 'BeFit प्रौढांसाठी आहे';
+
+  @override
+  String get adultsOnlyBody =>
+      'BeFit वापरण्यासाठी तुमचे वय 18 वर्षे किंवा त्याहून जास्त असावे लागते. यातील ध्येये आणि AI सुविधा प्रौढांसाठी आहेत. तुमचे वय चुकीचे असेल तर ते दुरुस्त करा. नाहीतर तुम्ही इथे तुमचे खाते आणि डेटा हटवू शकता.';
+
+  @override
+  String get adultsOnlyFixAge => 'माझे वय दुरुस्त करा';
+
+  @override
+  String get cloudAiTitle => 'Google चा AI वापरायचा?';
+
+  @override
+  String get cloudAiBody =>
+      'रोजच्या सूचना आणि AI कोच Google Gemini वापरतात. हे सुरू केल्यास BeFit सूचनांसाठी तुमची पावले, कॅलरी, स्ट्रीक आणि BMI Google ला पाठवते. कोचसाठी तुमचे मेसेज, पहिले नाव, वय, लिंग, शरीराची मापे, ध्येये आणि अन्न, पाणी व वर्कआउटची एकूण आकडेवारीही पाठवली जाते. यात Health Connect मधील डेटाही असू शकतो. Google त्याचा वापर आपली उत्पादने सुधारण्यासाठी करू शकते आणि लोक तो पाहू शकतात. तुम्ही हे प्रोफाइलमध्ये कधीही बंद करू शकता.';
+
+  @override
+  String get cloudAiTurnOn => 'सुरू करा';
+
+  @override
+  String get cloudAiTile => 'क्लाउड AI (Google Gemini)';
+
+  @override
+  String get cloudAiTileHint =>
+      'सूचना आणि कोचसाठी तुमचा फिटनेस डेटा Google ला पाठवते';
+
+  @override
+  String get coachNeedsConsent =>
+      'उत्तर मिळवण्यासाठी वर क्लाउड AI सुरू करा. काहीही पाठवले गेले नाही.';
 
   @override
   String get profileSave => 'प्रोफाइल सेव्ह करा';
@@ -770,6 +805,25 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get dietSavePlan => 'डाएट प्लॅन सेव्ह करा';
+
+  @override
+  String get dietNameRequired => 'आधी तुमच्या प्लॅनला नाव द्या';
+
+  @override
+  String get dietDiscardTitle => 'बदल काढून टाकायचे?';
+
+  @override
+  String get dietDiscardBody => 'हा प्लॅन अजून सेव्ह झालेला नाही.';
+
+  @override
+  String get dietDiscard => 'काढून टाका';
+
+  @override
+  String get dietKeepEditing => 'एडिट करत राहा';
+
+  @override
+  String get foodScannedSaved =>
+      'माझे खाद्यपदार्थ मध्ये सेव्ह झाले. नोंद करण्यासाठी ते डाएट प्लॅनमध्ये जोडा.';
 
   @override
   String get dietAddFood => 'अन्न जोडा';
@@ -1225,15 +1279,6 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get calcActivityLevel => 'हालचालीचा स्तर';
-
-  @override
-  String get calcErrWeightHeight => 'कृपया योग्य वजन आणि उंची टाका';
-
-  @override
-  String get calcErrWeight => 'कृपया योग्य वजन टाका';
-
-  @override
-  String get calcErrAll => 'कृपया योग्य वजन, उंची आणि वय टाका';
 
   @override
   String get calcCalculate => 'गणना करा';

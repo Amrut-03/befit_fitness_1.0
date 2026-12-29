@@ -1,4 +1,7 @@
 import 'package:fitness_app/core/l10n/l10n.dart';
+import 'package:fitness_app/core/l10n/profile_labels.dart';
+import 'package:fitness_app/core/routes/routes.dart';
+import 'package:fitness_app/core/utils/decimal_input.dart';
 import 'package:fitness_app/core/widgets/app_loader.dart';
 import 'package:fitness_app/features/diet/domain/entities/meal_entity.dart';
 import 'package:fitness_app/features/food_item/domain/entities/food_items_entity.dart';
@@ -8,6 +11,7 @@ import 'package:fitness_app/features/food_item/presentation/bloc/food_item_state
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 void showAddFoodBottomSheet(
   BuildContext context,
@@ -71,6 +75,8 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
         protein: food.protein ?? 0,
         carbs: food.carbs ?? 0,
         fat: food.fat ?? 0,
+        quantity: food.quantity ?? 100,
+        unit: food.unit ?? 'g',
         consumedAt: null,
       );
     }).toList();
@@ -147,9 +153,33 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
 
                 if (foods.isEmpty) {
                   return Center(
-                    child: Text(
-                      context.l10n.dietNoFoodFound,
-                      style: const TextStyle(color: Colors.white),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            context.l10n.dietNoFoodFound,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          SizedBox(height: 16.h),
+                          // These open above this sheet; the new food is
+                          // listed here when the user comes back.
+                          ElevatedButton.icon(
+                            onPressed: () =>
+                                context.push(Routes.manualFoodEntry),
+                            icon: const Icon(Icons.edit_note_rounded),
+                            label: Text(context.l10n.foodAddManually),
+                          ),
+                          SizedBox(height: 8.h),
+                          OutlinedButton.icon(
+                            onPressed: () =>
+                                context.push(Routes.barcodeScanner),
+                            icon: const Icon(Icons.qr_code_scanner_rounded),
+                            label: Text(context.l10n.foodScanBarcode),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
@@ -177,23 +207,38 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                         ),
                       ),
 
-                      child: ListTile(
-                        title: Text(
-                          item.name,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          title: Text(
+                            item.name,
 
-                          style: const TextStyle(color: Colors.white),
-                        ),
+                            style: const TextStyle(color: Colors.white),
+                          ),
 
-                        subtitle: Text(
-                          context.l10n.unitKcal("${item.calories ?? 0}"),
+                          subtitle: Text(
+                            "${context.l10n.unitKcal(formatDecimal(item.calories ?? 0))} · "
+                            "${formatDecimal(item.quantity ?? 100, digits: 2)} "
+                            "${foodUnitLabel(context.l10n, item.unit ?? 'g')}",
 
-                          style: const TextStyle(color: Colors.white70),
-                        ),
+                            style: const TextStyle(color: Colors.white70),
+                          ),
 
-                        trailing: Checkbox(
-                          value: selected,
+                          trailing: Checkbox(
+                            value: selected,
 
-                          onChanged: (_) {
+                            onChanged: (_) {
+                              setState(() {
+                                if (selected) {
+                                  selectedIds.remove(item.id);
+                                } else {
+                                  selectedIds.add(item.id);
+                                }
+                              });
+                            },
+                          ),
+
+                          onTap: () {
                             setState(() {
                               if (selected) {
                                 selectedIds.remove(item.id);
@@ -203,16 +248,6 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                             });
                           },
                         ),
-
-                        onTap: () {
-                          setState(() {
-                            if (selected) {
-                              selectedIds.remove(item.id);
-                            } else {
-                              selectedIds.add(item.id);
-                            }
-                          });
-                        },
                       ),
                     );
                   },

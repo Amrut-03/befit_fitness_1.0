@@ -1,6 +1,7 @@
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/routes/routes.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
 import 'package:fitness_app/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:fitness_app/features/onboarding/presentation/bloc/onboarding_event.dart';
 import 'package:fitness_app/features/onboarding/presentation/bloc/onboarding_state.dart';
@@ -99,9 +100,9 @@ class BodyMetricsPage extends StatelessWidget {
 
                         icon: Icons.monitor_weight,
 
-                        min: 30,
+                        min: ProfileLimits.minWeight,
 
-                        max: 150,
+                        max: ProfileLimits.maxWeight,
 
                         onChanged: (value) {
                           context.read<OnboardingProfileBloc>().add(
@@ -122,9 +123,9 @@ class BodyMetricsPage extends StatelessWidget {
 
                         icon: Icons.height,
 
-                        min: 100,
+                        min: ProfileLimits.minHeight,
 
-                        max: 230,
+                        max: ProfileLimits.maxHeight,
 
                         onChanged: (value) {
                           context.read<OnboardingProfileBloc>().add(
@@ -145,9 +146,9 @@ class BodyMetricsPage extends StatelessWidget {
 
                         icon: Icons.cake,
 
-                        min: 10,
+                        min: ProfileLimits.minAge,
 
-                        max: 80,
+                        max: ProfileLimits.maxAge,
 
                         onChanged: (value) {
                           context.read<OnboardingProfileBloc>().add(
@@ -309,7 +310,7 @@ class _MetricCard extends StatelessWidget {
             ),
 
             child: Slider(
-              value: value.toDouble(),
+              value: value.toDouble().clamp(min, max),
 
               min: min,
 

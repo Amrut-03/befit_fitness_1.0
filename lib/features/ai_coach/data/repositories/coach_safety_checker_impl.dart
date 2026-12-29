@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/ai/on_device_llm.dart';
 import 'package:flutter/foundation.dart';
 
@@ -13,12 +14,16 @@ class CoachSafetyCheckerImpl implements CoachSafetyChecker {
   CoachSafetyCheckerImpl({
     required this.onDevice,
     required this.cloud,
+    required this.consent,
     this.cloudTimeout = const Duration(seconds: 15),
     this.cloudAttempts = 1,
   }) : assert(cloudAttempts > 0);
 
   final OnDeviceLlm onDevice;
   final SafetyCheckCloudDatasource cloud;
+
+  /// Checked before anything is sent to Gemini.
+  final CloudAiConsentStore consent;
 
   /// How long each cloud attempt may take.
   final Duration cloudTimeout;
@@ -56,6 +61,8 @@ class CoachSafetyCheckerImpl implements CoachSafetyChecker {
   /// more of the quota, and being offline won't change in a moment.
   Future<String?> _cloud(String prompt) async {
     for (var attempt = 1; ; attempt++) {
+      // Every attempt: consent can be withdrawn while the last one runs.
+      consent.ensureAllowed();
       try {
         return await cloud.generate(prompt).timeout(cloudTimeout);
       } on TimeoutException {

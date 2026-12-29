@@ -3,6 +3,7 @@ import 'package:fitness_app/features/food_item/data/datasources/remote/food_item
 import 'package:fitness_app/features/food_item/data/models/food_items_model.dart';
 import 'package:fitness_app/features/food_item/domain/entities/food_items_entity.dart';
 import 'package:fitness_app/features/food_item/domain/repositories/food_item_repository.dart';
+import 'package:flutter/foundation.dart';
 
 class FoodItemsRepositoryImpl implements FoodItemsRepository {
   final FoodItemsRemoteDataSource remoteDataSource;
@@ -22,25 +23,19 @@ class FoodItemsRepositoryImpl implements FoodItemsRepository {
     if (cached.isNotEmpty) yield cached.map((e) => e.toEntity()).toList();
 
     yield* remoteDataSource.getFoodItems().asyncMap((models) async {
-      await localDataSource.cacheFoodItems(models);
+      try {
+        await localDataSource.cacheFoodItems(models);
+      } catch (e) {
+        // The live list matters more than its cache.
+        debugPrint('Caching foods failed: ${e.runtimeType}');
+      }
       return models.map((e) => e.toEntity()).toList();
     });
   }
 
   @override
   Future<void> saveFoodItem(FoodItemEntity item) async {
-    final model = FoodItemModel(
-      id: item.id,
-      name: item.name,
-      brand: item.brand,
-      imageUrl: item.imageUrl,
-      source: item.source,
-      calories: item.calories,
-      protein: item.protein,
-      carbs: item.carbs,
-      fat: item.fat,
-    );
-    await remoteDataSource.saveFoodItem(model);
+    await remoteDataSource.saveFoodItem(FoodItemModel.fromEntity(item));
   }
 
   @override

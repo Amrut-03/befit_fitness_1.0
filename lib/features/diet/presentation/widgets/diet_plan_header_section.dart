@@ -179,7 +179,9 @@ class DietPlanHeaderSection extends StatelessWidget {
   ) {
     final percent = goal <= 0 ? 0.0 : (consumed / goal).clamp(0.0, 1.0);
 
-    final isOver = consumed > goal;
+    // No goal yet (profile still loading or failed): show the total only.
+    final hasGoal = goal > 0;
+    final isOver = hasGoal && consumed > goal;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
@@ -195,7 +197,9 @@ class DietPlanHeaderSection extends StatelessWidget {
               Text(label, style: const TextStyle(color: Colors.white)),
 
               Text(
-                "${consumed.toStringAsFixed(1)} / ${goal.toStringAsFixed(1)} $unit",
+                hasGoal
+                    ? "${consumed.toStringAsFixed(1)} / ${goal.toStringAsFixed(1)} $unit"
+                    : "${consumed.toStringAsFixed(1)} $unit",
 
                 style: TextStyle(color: isOver ? Colors.red : Colors.white),
               ),

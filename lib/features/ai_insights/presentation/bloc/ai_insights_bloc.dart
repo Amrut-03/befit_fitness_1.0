@@ -1,6 +1,7 @@
-import 'package:fitness_app/core/l10n/l10n.dart';
 import 'dart:io';
 
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
+import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/features/ai_insights/domain/entities/ai_insights_entity.dart';
 import 'package:fitness_app/features/ai_insights/domain/usecases/generate_ai_insights.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,6 +37,8 @@ class AIInsightsBloc extends Bloc<AIInsightsEvent, AIInsightsState> {
       } else {
         emit(AIInsightsLoaded(insights));
       }
+    } on CloudAiConsentRequiredException {
+      emit(AIInsightsConsentRequired());
     } catch (e) {
       if (isOfflineError(e)) {
         emit(AIInsightsError(AppLocale.l10n.insightsOffline, offline: true));

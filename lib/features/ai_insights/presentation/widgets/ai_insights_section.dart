@@ -1,10 +1,13 @@
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/routes/routes.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/core/widgets/cloud_ai_consent_card.dart';
 import 'package:fitness_app/features/ai_insights/presentation/bloc/ai_insights_bloc.dart';
 import 'package:fitness_app/features/ai_insights/presentation/widgets/ai_insight_card.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_bloc.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_state.dart';
+import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_bloc.dart';
 import 'package:fitness_app/features/streak/presentation/bloc/streak_state.dart';
@@ -45,6 +48,9 @@ class _AIInsightsSectionState extends State<AIInsightsSection> {
     if (health is! HealthLoaded && health is! HealthError) return null;
 
     final p = profile.profile;
+    // Home is about to be replaced by the adults-only page.
+    if (ProfileLimits.isMinor(p.age)) return null;
+
     final heightM = p.height / 100;
     final bmi = heightM > 0 ? p.weight / (heightM * heightM) : 0.0;
     final data = health is HealthLoaded ? health.data : null;
@@ -77,6 +83,12 @@ class _AIInsightsSectionState extends State<AIInsightsSection> {
       listeners: [
         BlocListener<HealthBloc, HealthState>(listener: (_, _) => _maybeLoad()),
         BlocListener<StreakBloc, StreakState>(listener: (_, _) => _maybeLoad()),
+        BlocListener<CloudAiConsentCubit, bool>(
+          listener: (context, allowed) {
+            final request = allowed ? _buildRequest() : null;
+            if (request != null) context.read<AIInsightsBloc>().add(request);
+          },
+        ),
         BlocListener<ProfileBloc, ProfileState>(
           listener: (_, _) => _maybeLoad(),
         ),
@@ -90,6 +102,8 @@ class _AIInsightsSectionState extends State<AIInsightsSection> {
               SizedBox(height: 18.h),
               if (state is AIInsightsLoaded)
                 ...state.insights.map((i) => AIInsightCard(insight: i))
+              else if (state is AIInsightsConsentRequired)
+                const CloudAiConsentCard()
               else if (state is AIInsightsError)
                 _message(
                   icon: state.offline ? Icons.wifi_off : Icons.error_outline,

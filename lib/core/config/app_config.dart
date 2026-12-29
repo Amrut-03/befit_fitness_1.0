@@ -12,6 +12,10 @@ class AppConfig {
   static const String userAgent =
       'BeFit/1.0 (Android; +https://github.com/Amrut-03/befit_fitness_1.0)';
 
+  /// Keep in sync with `health_privacy_policy_url` in Android's strings.xml.
+  static const String privacyPolicyUrl =
+      'https://fitness-app-9dac8.web.app/privacy';
+
   /// Timeout for third-party HTTP calls.
   static const Duration httpTimeout = Duration(seconds: 12);
 

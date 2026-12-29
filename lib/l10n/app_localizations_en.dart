@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginTerms =>
-      'By continuing you agree to our\nTerms & Privacy Policy';
+      'By continuing you confirm that you\'re 18 or older\nand have read our privacy policy';
 
   @override
   String get authGoogleFailed => 'Google sign-in failed. Please try again.';
@@ -452,17 +452,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileGender => 'Gender';
 
   @override
-  String get profileInvalidWeight => 'Please enter valid weight';
+  String get profileInvalidWeight => 'Enter a weight between 30 and 250 kg';
 
   @override
-  String get profileInvalidHeight => 'Please enter valid height';
+  String get profileInvalidHeight => 'Enter a height between 120 and 230 cm';
 
   @override
-  String get profileInvalidAge => 'Please enter valid age';
+  String get profileInvalidAge => 'Enter an age between 18 and 100';
 
   @override
-  String get profilePositiveValues =>
-      'Weight and height must be positive values';
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get goalsMedicalNote =>
+      'These are general estimates for healthy adults, not medical advice. If you\'re pregnant or have a condition such as diabetes or kidney disease, ask your doctor or a dietitian first.';
+
+  @override
+  String get adultsOnlyTitle => 'BeFit is for adults';
+
+  @override
+  String get adultsOnlyBody =>
+      'You need to be 18 or older to use BeFit. Its goals and AI features are made for adults. If your age is wrong, you can correct it. Otherwise you can delete your account and data here.';
+
+  @override
+  String get adultsOnlyFixAge => 'Correct my age';
+
+  @override
+  String get cloudAiTitle => 'Use Google\'s AI?';
+
+  @override
+  String get cloudAiBody =>
+      'Daily insights and the AI Coach use Google Gemini. If you turn this on, BeFit sends Google your steps, calories, streak and BMI for insights. For the coach it also sends your messages, first name, age, gender, body measurements, goals, and food, water and workout totals. This can include data from Health Connect. Google may use it to improve its products, and people may review it. You can turn this off at any time in Profile.';
+
+  @override
+  String get cloudAiTurnOn => 'Turn on';
+
+  @override
+  String get cloudAiTile => 'Cloud AI (Google Gemini)';
+
+  @override
+  String get cloudAiTileHint =>
+      'Sends your fitness data to Google for insights and the coach';
+
+  @override
+  String get coachNeedsConsent =>
+      'Turn on cloud AI above to get an answer. Nothing was sent.';
 
   @override
   String get profileSave => 'Save Profile';
@@ -786,6 +820,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dietSavePlan => 'Save Diet Plan';
+
+  @override
+  String get dietNameRequired => 'Give your plan a name first';
+
+  @override
+  String get dietDiscardTitle => 'Discard changes?';
+
+  @override
+  String get dietDiscardBody => 'This plan hasn\'t been saved.';
+
+  @override
+  String get dietDiscard => 'Discard';
+
+  @override
+  String get dietKeepEditing => 'Keep editing';
+
+  @override
+  String get foodScannedSaved =>
+      'Saved to My Food Items. Add it to a diet plan to log it.';
 
   @override
   String get dietAddFood => 'Add Food';
@@ -1266,16 +1319,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calcActivityLevel => 'Activity Level';
-
-  @override
-  String get calcErrWeightHeight =>
-      'Please enter valid positive weight and height';
-
-  @override
-  String get calcErrWeight => 'Please enter valid positive weight';
-
-  @override
-  String get calcErrAll => 'Please enter valid positive weight, height and age';
 
   @override
   String get calcCalculate => 'Calculate';

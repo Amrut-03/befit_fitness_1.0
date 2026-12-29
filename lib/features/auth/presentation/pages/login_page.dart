@@ -1,5 +1,6 @@
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
+import 'package:fitness_app/core/utils/privacy_policy.dart';
 import 'package:fitness_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:fitness_app/features/auth/presentation/widgets/google_signin_button.dart';
 import 'package:flutter/material.dart';
@@ -129,6 +130,10 @@ class LoginPage extends StatelessWidget {
                                 color: AppColors.textMuted,
                                 fontSize: 12.sp,
                               ),
+                            ),
+                            TextButton(
+                              onPressed: () => openPrivacyPolicy(context),
+                              child: Text(context.l10n.privacyPolicy),
                             ),
                             SizedBox(height: 40.h),
                           ],

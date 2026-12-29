@@ -1,4 +1,6 @@
 import 'package:fitness_app/core/utils/json_read.dart';
+import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
+
 import '../../domain/entities/profile_entity.dart';
 
 class ProfileModel extends ProfileEntity {
@@ -59,6 +61,24 @@ class ProfileModel extends ProfileEntity {
       activityLevel: json['activityLevel'] ?? 'Sedentary',
     );
   }
+
+  ProfileModel withGoals(DailyGoals goals) => ProfileModel(
+    name: name,
+    email: email,
+    goal: goal,
+    streak: streak,
+    weight: weight,
+    height: height,
+    age: age,
+    gender: gender,
+    photoUrl: photoUrl,
+    activityLevel: activityLevel,
+    dailyStepGoal: goals.steps,
+    dailyCalorieGoal: goals.calories,
+    proteinGoal: goals.protein,
+    carbsGoal: goals.carbs,
+    fatGoal: goals.fat,
+  );
 
   Map<String, dynamic> toJson() {
     return {

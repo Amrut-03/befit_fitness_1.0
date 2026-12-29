@@ -1,29 +1,24 @@
-import 'package:fitness_app/core/theme/app_colors.dart';
-import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:animated_reorderable_list/animated_reorderable_list.dart';
+import 'package:fitness_app/core/l10n/l10n.dart';
+import 'package:fitness_app/core/theme/app_colors.dart';
 import 'package:fitness_app/features/diet/domain/entities/meal_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'food_entry_card.dart';
 
 class FoodEntryList extends StatelessWidget {
   final List<MealEntity> meals;
-  final List<String> mealOptions;
 
   final Function(List<MealEntity>) onReorder;
   final Function(int index) onDelete;
-  final Function(int index, String value)? onMealNameChanged;
-  final Function(int index, String value)? onAlarmAction;
   final Function(int index)? onQuantityTap;
 
   const FoodEntryList({
     super.key,
     required this.meals,
-    required this.mealOptions,
     required this.onReorder,
     required this.onDelete,
-    this.onMealNameChanged,
-    this.onAlarmAction,
     this.onQuantityTap,
   });
 
@@ -85,13 +80,7 @@ class FoodEntryList extends StatelessWidget {
           key: ValueKey(entry.id),
           entry: entry,
           index: index,
-          mealOptions: mealOptions,
           onDelete: () => onDelete(index),
-          onMealNameChanged: (value) {
-            if (onMealNameChanged != null) {
-              onMealNameChanged!(index, value);
-            }
-          },
           onQuantityTap: () {
             if (onQuantityTap != null) {
               onQuantityTap!(index);

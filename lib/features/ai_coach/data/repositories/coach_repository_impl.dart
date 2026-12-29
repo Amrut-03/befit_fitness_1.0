@@ -1,3 +1,4 @@
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/ai/on_device_llm.dart';
 import 'package:flutter/foundation.dart';
 
@@ -8,10 +9,17 @@ import '../../domain/services/coach_prompt_builder.dart';
 import '../datasources/coach_cloud_datasource.dart';
 
 class CoachRepositoryImpl implements CoachRepository {
-  CoachRepositoryImpl({required this.onDevice, required this.cloud});
+  CoachRepositoryImpl({
+    required this.onDevice,
+    required this.cloud,
+    required this.consent,
+  });
 
   final OnDeviceLlm onDevice;
   final CoachCloudDatasource cloud;
+
+  /// Checked before anything is sent to Gemini.
+  final CloudAiConsentStore consent;
 
   @override
   Stream<CoachDelta> reply(String prompt) async* {
@@ -34,6 +42,7 @@ class CoachRepositoryImpl implements CoachRepository {
         debugPrint('On-device coach failed, using cloud: $e');
       }
     }
+    consent.ensureAllowed();
     yield* cloud.stream(prompt).map((t) => CoachDelta(t, CoachSource.cloud));
   }
 }

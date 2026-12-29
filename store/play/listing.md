@@ -4,14 +4,14 @@
 Befit: AI Fitness & Diet Coach
 
 ## Short description (80)
-Workouts, diet plans and an AI coach that can run on your phone. Free, no ads.
+Workouts, diet plans and an AI coach based on your own goals. Free, no ads.
 
 ## Full description (4000)
 Befit brings your workouts, meals and health data together, with an AI coach that knows your goals.
 
 AI COACH
 • Ask about training, food or recovery and get answers based on your own goals, diet and activity
-• Can run on your phone with a downloadable model where supported; otherwise it uses Google Gemini in the cloud
+• Uses Google Gemini, and only after you turn it on
 • Daily insights on your home screen from your steps, calories and streak
 • Recognises many emergency and medical questions and points you to a professional instead
 
@@ -38,9 +38,9 @@ MADE FOR YOU
 • Large text and screen-reader support
 • No ads. Delete your account and data at any time from Profile
 
-Befit reads Health Connect data only with your permission and never writes to it. If you use the cloud AI features, your profile, food and activity data, including steps, calories and weight from Health Connect, is sent to Google Gemini to generate answers. See our privacy policy for details.
+Befit reads Health Connect data only with your permission and never writes to it. If you turn on the cloud AI features, your profile, food and activity data, including steps, calories and weight from Health Connect, is sent to Google Gemini to generate answers. See our privacy policy for details.
 
-Befit is for general fitness and wellbeing. It isn't a medical device and doesn't give medical advice. Talk to a doctor before starting a new exercise or diet programme.
+Befit is for adults aged 18 and over, for general fitness and wellbeing. It isn't a medical device and doesn't give medical advice. Talk to a doctor before starting a new exercise or diet programme.
 
 ## Category
 Health & Fitness

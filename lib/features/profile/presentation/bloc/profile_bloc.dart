@@ -42,6 +42,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileEvent event,
     Emitter<ProfileState> emit,
   ) async {
+    final previous = state;
+
     try {
       await updateProfile(event.profile);
 
@@ -50,6 +52,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       emit(ProfileLoaded(updatedProfile));
     } catch (e) {
       emit(ProfileError(Failure.fromException(e).message));
+      // Report the failure, then keep showing the profile we still have.
+      if (previous is ProfileLoaded) emit(previous);
     }
   }
 }

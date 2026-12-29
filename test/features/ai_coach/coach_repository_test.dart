@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/ai/on_device_llm.dart';
 import 'package:fitness_app/features/ai_coach/data/datasources/coach_cloud_datasource.dart';
 import 'package:fitness_app/features/ai_coach/data/repositories/coach_repository_impl.dart';
@@ -8,22 +9,26 @@ import 'package:fitness_app/features/ai_coach/domain/entities/coach_message.dart
 import 'package:fitness_app/features/ai_coach/domain/services/coach_prompt_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../core/ai/fake_cloud_ai_consent.dart';
 import 'fake_on_device_llm.dart';
 
 void main() {
   late FakeOnDeviceLlm llm;
   late List<String> cloudPrompts;
+  late CloudAiConsentStore consent;
 
   CoachRepositoryImpl repo({List<String> cloud = const ['Cloud ', 'answer']}) =>
       CoachRepositoryImpl(
         onDevice: llm,
+        consent: consent,
         cloud: CoachCloudDatasource((p) {
           cloudPrompts.add(p);
           return Stream.fromIterable([...cloud, '']);
         }),
       );
 
-  setUp(() {
+  setUp(() async {
+    consent = await consentStore(allowed: true);
     llm = FakeOnDeviceLlm();
     cloudPrompts = [];
   });

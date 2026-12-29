@@ -1,5 +1,6 @@
-import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/constants/education_data.dart';
+import 'package:fitness_app/core/health/health_platform_service.dart';
+import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/core/routes/routes.dart';
 import 'package:fitness_app/core/theme/app_colors.dart';
 import 'package:fitness_app/core/widgets/app_loader.dart';
@@ -15,16 +16,17 @@ import 'package:fitness_app/features/health/presentation/bloc/health_bloc.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_event.dart';
 import 'package:fitness_app/features/health/presentation/bloc/health_state.dart';
 import 'package:fitness_app/features/health/presentation/widgets/health_platform_prompt.dart';
-import 'package:fitness_app/core/health/health_platform_service.dart';
 import 'package:fitness_app/features/health_metrics/domain/entities/health_metrics_entity.dart';
-import 'package:fitness_app/features/home/presentation/widgets/active_diet_plan_card.dart';
 import 'package:fitness_app/features/health_metrics/presentation/widgets/health_metric_card.dart';
+import 'package:fitness_app/features/home/presentation/widgets/active_diet_plan_card.dart';
+import 'package:fitness_app/features/home/presentation/widgets/calculator_readings_widget.dart';
 import 'package:fitness_app/features/home/presentation/widgets/goal_progress_bar.dart';
 import 'package:fitness_app/features/home/presentation/widgets/home_header.dart';
-import 'package:fitness_app/features/home/presentation/widgets/calculator_readings_widget.dart';
 import 'package:fitness_app/features/home/presentation/widgets/overall_health_card.dart';
 import 'package:fitness_app/features/home/presentation/widgets/quick_action_section.dart';
+import 'package:fitness_app/features/onboarding/domain/utils/goal_calculator.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:fitness_app/features/profile/presentation/pages/adults_only_page.dart';
 import 'package:fitness_app/features/progress_report/presentation/bloc/weekly_report_bloc.dart';
 import 'package:fitness_app/features/progress_report/presentation/widgets/weekly_report_card.dart';
 import 'package:fitness_app/features/water_intake/presentation/bloc/water_intake_bloc.dart';
@@ -85,6 +87,12 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final profileState = context.watch<ProfileBloc>().state;
+    if (profileState is ProfileLoaded &&
+        ProfileLimits.isMinor(profileState.profile.age)) {
+      return AdultsOnlyPage(profile: profileState.profile);
+    }
+
     return Scaffold(
       backgroundColor: AppColors.surfaceDim,
       body: SafeArea(

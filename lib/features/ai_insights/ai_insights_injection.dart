@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_app/core/ai/cloud_ai_consent.dart';
 import 'package:fitness_app/core/di/storage_module.dart';
 import 'package:fitness_app/core/l10n/l10n.dart';
 import 'package:fitness_app/features/ai_insights/data/datasources/local/ai_insights_local_datasource.dart';
@@ -20,6 +21,14 @@ void registerAiInsightsDependencies(GetIt sl) {
     ),
   );
 
+  sl.registerLazySingleton(
+    () => CloudAiConsentStore(
+      sl<Box>(instanceName: StorageModule.aiInsights),
+      () => sl<FirebaseAuth>().currentUser?.uid,
+    ),
+  );
+  sl.registerFactory(() => CloudAiConsentCubit(sl()));
+
   sl.registerLazySingleton<AIInsightsRepository>(
     () => AIInsightsRepositoryImpl(
       remoteDatasource: sl(),
@@ -30,6 +39,7 @@ void registerAiInsightsDependencies(GetIt sl) {
       localDatasource: AIInsightsLocalDatasource(
         sl<Box>(instanceName: StorageModule.aiInsights),
       ),
+      consent: sl(),
       currentUid: () => sl<FirebaseAuth>().currentUser?.uid,
       languageCode: () => AppLocale.current.languageCode,
     ),

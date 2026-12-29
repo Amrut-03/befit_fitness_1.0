@@ -91,10 +91,21 @@ void main() {
   group('CalculateProtein', () {
     test('uses g/kg by goal, defaulting to 1.6', () async {
       final calc = CalculateProtein(repo);
-      expect((await calc(weight: 70, goal: 'Fat Loss')).value, 140);
-      expect((await calc(weight: 70, goal: 'Muscle Gain')).value, 154);
+      expect((await calc(weight: 70, goal: 'Fat Loss')).value, 126);
+      expect((await calc(weight: 70, goal: 'Muscle Gain')).value, 140);
       expect((await calc(weight: 70, goal: 'Maintain')).value, 112);
       expect((await calc(weight: 70, goal: 'Other')).value, 112);
+    });
+
+    test('with a height, weight above BMI 25 counts a quarter', () async {
+      // BMI 25 at 200 cm is 100 kg: 100 + 0.25 × 40 = 110 kg counted.
+      final result = await CalculateProtein(repo)(
+        weight: 140,
+        height: 200,
+        goal: 'Fat Loss',
+      );
+      expect(result.value, 198);
+      verify(() => repo.saveResult(result)).called(1);
     });
   });
 

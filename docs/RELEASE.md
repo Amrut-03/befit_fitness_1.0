@@ -13,6 +13,9 @@ flutter build appbundle --release \
   --obfuscate --split-debug-info=build/symbols
 ```
 
+- **Don't pass `GEMMA_MODEL_URL` for now.** Without it the app is cloud-only.
+  On-device memory use and its safety check haven't been tested on a real
+  phone, and the store listing describes the cloud-only app.
 - R8 (shrink + obfuscate) is on for release builds; keep rules live in
   `android/app/proguard-rules.pro`. The Crashlytics Gradle plugin uploads the
   R8 mapping file during the build.
@@ -42,7 +45,13 @@ retention, and how to delete the account.
 
 **Account deletion URL** (Data safety → Data deletion): a web page that
 explains the in-app path (Profile → Delete Account) and gives a contact
-address for users who no longer have the app.
+address for users who no longer have the app. Use
+`https://fitness-app-9dac8.web.app/privacy#delete-account`.
+
+**Target audience:** 18 and over only.
+
+**Advertising ID:** declare that the app doesn't use it. The manifest removes
+`AD_ID`; check the merged release manifest before uploading.
 
 **Data safety form.** Everything is encrypted in transit, nothing is sold,
 and users can request deletion.
@@ -56,11 +65,13 @@ and users can request deletion.
 | App interactions | Yes | Analytics | Firebase Analytics events (login, workout saved, meal completed, scan) |
 | Crash logs, diagnostics | Yes | App functionality | Crashlytics; release builds only |
 | Device or other IDs | Yes | Analytics, notifications | Analytics app-instance ID, FCM token |
+| Messages to the AI Coach | Yes, if cloud AI is on | App functionality | Sent to Gemini; not stored by BeFit |
 | Photos/videos | No | | The camera scans barcodes on-device; the progress card is saved locally, never uploaded |
 | Location | No | | |
 
 **Data sharing:** health and fitness data is sent to Firebase AI Logic
-(Gemini) for daily insights and the AI Coach. The coach also sends first name,
+(Gemini) for daily insights and the AI Coach, only after the user turns
+cloud AI on (`CloudAiConsentStore`). The coach also sends first name,
 age, gender, body metrics, food totals and the chat itself (each question is also sent once
 more for a safety check). **On the free Gemini
 tier the "service provider" reasoning below does not hold:** Google may use

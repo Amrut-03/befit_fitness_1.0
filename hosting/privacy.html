@@ -24,7 +24,7 @@
 <body>
 <main>
   <h1>BeFit Privacy Policy</h1>
-  <p class="meta">Effective 28 December 2026</p>
+  <p class="meta">Effective 29 December 2026</p>
 
   <p>This policy explains what the BeFit app ("BeFit", "we") collects, why, who
   processes it, how long it is kept, and how you can delete it. It applies to
@@ -34,11 +34,11 @@
   <div class="table-wrap">
   <table>
     <tr><th>Data</th><th>Why</th><th>Where it's stored</th></tr>
-    <tr><td>Name and email address (from Google Sign-In; not collected for guests)</td>
+    <tr><td>Name, email address and profile photo link (from Google Sign-In; not collected for guests)</td>
         <td>Create and manage your account</td><td>Firebase Authentication, Cloud Firestore</td></tr>
-    <tr><td>Profile: weight, height, age, gender, fitness goals</td>
+    <tr><td>Profile: weight, height, age, gender, activity level, fitness goals</td>
         <td>Personalise plans, goals and insights</td><td>Cloud Firestore and on your device</td></tr>
-    <tr><td>Workouts, meals, diet plans and metrics you enter manually</td>
+    <tr><td>Workouts, meals, diet plans, water intake and metrics you enter manually</td>
         <td>History, progress tracking and charts</td><td>Cloud Firestore and on your device</td></tr>
   </table>
   </div>
@@ -70,9 +70,10 @@
 
   <h2>3. Data collected automatically</h2>
   <ul>
-    <li><strong>App interactions</strong> (for example: signed in, workout saved, meal completed, barcode scanned), through Firebase Analytics, to understand how the app is used.</li>
+    <li><strong>App interactions</strong> (for example: signed in, workout saved, meal completed, barcode scanned, water added and how much, muscle group browsed), through Firebase Analytics, to understand how the app is used.</li>
     <li><strong>Crash logs and diagnostics</strong>, through Firebase Crashlytics, in release builds only, to fix bugs.</li>
-    <li><strong>Device identifiers</strong>: the Firebase Analytics app-instance ID and a Firebase Cloud Messaging token, for analytics and to send notifications.</li>
+    <li><strong>Device identifiers</strong>: the Firebase Analytics app-instance ID and a Firebase Cloud Messaging token, for analytics and to send notifications. BeFit does not use the advertising ID.</li>
+    <li><strong>Your BeFit account ID</strong> (a random identifier, not your name or email) is attached to analytics events and crash reports.</li>
   </ul>
   <p>The camera is used only to scan barcodes on your device. Progress cards
   you create are saved on your device and are never uploaded. BeFit does not
@@ -80,11 +81,14 @@
 
   <h2>4. AI features (Google Gemini)</h2>
   <p>BeFit has two AI features: <strong>daily insights</strong> on the Home
-  screen and the <strong>AI Coach</strong> chat. On supported phones you can
-  download an AI model (Gemma) that runs on your device. BeFit uses that model
-  first. If it isn't downloaded, isn't supported or fails to answer, BeFit
-  sends the request to Google's Gemini model over the internet, through
-  Firebase AI Logic. In the chat, answers are labelled "On-device" or
+  screen and the <strong>AI Coach</strong> chat. They use Google's Gemini
+  model over the internet, through Firebase AI Logic. <strong>This is off until
+  you turn it on</strong>, on the Home screen, in the coach or in Profile, and
+  you can turn it off again in Profile at any time. While it is off, nothing is
+  sent to Gemini.</p>
+  <p>Some versions of BeFit also let you download an AI model (Gemma) that runs
+  on your device. If it is downloaded, BeFit uses it first, and only uses Gemini
+  if that model fails and you have turned cloud AI on. In the chat, answers are labelled "On-device" or
   "Cloud".</p>
   <p>When Gemini is used, BeFit sends whichever of these it has:</p>
   <ul>
@@ -108,10 +112,8 @@
   products, and human reviewers may read them after they have been
   disconnected from BeFit's Google account and project.</p>
   <p>BeFit does not save your coach chats on its servers or on your device.
-  The generated insight text is cached on your device. To avoid sending
-  questions to Gemini, don't use the AI Coach unless the on-device model is
-  downloaded, and note that BeFit can still fall back to Gemini if that model
-  fails to start.</p>
+  The generated insight text is cached on your device. Turning cloud AI
+  off stops new requests; it can't recall what was already sent.</p>
   <p>The AI features give general fitness guidance, not medical advice.</p>
 
   <h2>5. Service providers</h2>
@@ -133,23 +135,28 @@
   <p>All data is encrypted in transit (HTTPS/TLS). Your data in Cloud
   Firestore can only be read or written by your own signed-in account.</p>
 
-  <h2>7. Retention and deletion</h2>
+  <h2 id="delete-account">7. Deleting your account and data</h2>
+  <p><strong>In the app:</strong> open <strong>Profile → Delete Account</strong>
+  and confirm.</p>
+  <p><strong>Without the app:</strong> email
+  <a href="mailto:adityakhochikar@gmail.com?subject=Delete%20my%20BeFit%20account">adityakhochikar@gmail.com</a>
+  from the address you signed in with, and we will delete your account and
+  data. Guest accounts have no email address, so they can only be deleted in
+  the app, before logging out.</p>
   <p>Account and profile data, workouts, meals and manual metrics are kept
-  until you delete your account. To delete your account, open
-  <strong>Profile → Delete Account</strong> in the app. This permanently
+  until you delete your account. Deleting it permanently
   deletes your Firestore data and your sign-in account, revokes BeFit's Google
   access and clears the data stored on your device. Analytics and crash data
   are kept according to Firebase's standard retention periods.</p>
-  <p>If you no longer have the app, email us at the address below and we
-  will delete your account and data.</p>
 
   <h2>8. Children</h2>
-  <p>BeFit is not directed at children under 13 and we do not knowingly
-  collect their data.</p>
+  <p>BeFit is for people aged 18 and over. We do not knowingly collect data
+  from anyone under 18. If you believe someone under 18 has used BeFit, email
+  us and we will delete their data.</p>
 
   <h2>9. Changes</h2>
-  <p>If this policy changes, we will update the date at the top of this page
-  and, for significant changes, tell you in the app.</p>
+  <p>If this policy changes, we will update this page and the date at the
+  top.</p>
 
   <h2>10. Contact</h2>
   <p>Questions or deletion requests: <a href="mailto:adityakhochikar@gmail.com">adityakhochikar@gmail.com</a></p>

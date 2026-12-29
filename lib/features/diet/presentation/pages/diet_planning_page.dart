@@ -10,6 +10,7 @@ import 'package:fitness_app/features/diet/presentation/widgets/edit_quantity_bot
 import 'package:fitness_app/features/diet/presentation/widgets/food_entry_list.dart';
 import 'package:fitness_app/features/diet/presentation/widgets/select_food_bottom_sheet.dart';
 import 'package:fitness_app/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +36,14 @@ class _PlanDietPageState extends State<PlanDietPage> {
 
   double get consumedFat => meals.fold(0, (sum, m) => sum + m.fat);
 
-  final List<String> _mealNameOptions = [
-    "Breakfast",
-    "Lunch",
-    "Dinner",
-    "Snack",
-  ];
+  /// What the page opened with, to spot unsaved changes.
+  late final String _initialName;
+  late final List<MealEntity> _initialMeals;
+
+  // Meals are replaced, never mutated, so comparing the instances is enough.
+  bool get _hasUnsavedChanges =>
+      _nameController.text.trim() != _initialName.trim() ||
+      !listEquals(meals, _initialMeals);
 
   @override
   void initState() {
@@ -53,145 +56,184 @@ class _PlanDietPageState extends State<PlanDietPage> {
 
       meals = List.from(widget.existingPlan!.meals);
     }
+
+    _initialName = _nameController.text;
+    _initialMeals = List.of(meals);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _nameController.text.trim();
+
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.dietNameRequired)));
+      return;
+    }
+
+    final existing = widget.existingPlan;
+
+    context.read<DietBloc>().add(
+      SaveDietPlanEvent(
+        DietPlanEntity(
+          id: existing?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+          name: name,
+          meals: meals,
+          activeDate: existing?.activeDate,
+        ),
+      ),
+    );
+
+    context.pop();
+  }
+
+  /// Leaves the page, asking first when there are unsaved changes.
+  Future<void> _leave() async {
+    if (_hasUnsavedChanges) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(dialogContext.l10n.dietDiscardTitle),
+          content: Text(dialogContext.l10n.dietDiscardBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(dialogContext.l10n.dietKeepEditing),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(dialogContext.l10n.dietDiscard),
+            ),
+          ],
+        ),
+      );
+      if (discard != true) return;
+    }
+
+    if (mounted) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppHeader(
-        title: context.l10n.dietPlanYourDiet,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.save, color: AppColors.primary),
-            onPressed: () {
-              if (_nameController.text.trim().isEmpty) {
-                return;
-              }
-
-              final isEditing = widget.existingPlan != null;
-
-              final plan = DietPlanEntity(
-                id: isEditing
-                    ? widget.existingPlan!.id
-                    : DateTime.now().millisecondsSinceEpoch.toString(),
-                name: _nameController.text.trim(),
-                meals: meals,
-                activeDate: isEditing ? widget.existingPlan!.activeDate : null,
-              );
-
-              context.read<DietBloc>().add(SaveDietPlanEvent(plan));
-
-              context.pop();
-            },
-            tooltip: context.l10n.dietSavePlan,
+    // canPop stays false so typing a name doesn't need a rebuild; _leave
+    // decides, for both the system back gesture and the app bar's button.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppHeader(
+          title: context.l10n.dietPlanYourDiet,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: _leave,
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          BlocBuilder<ProfileBloc, ProfileState>(
-            builder: (context, state) {
-              if (state is ProfileLoading) {
-                return const SizedBox(
-                  height: 150,
-                  child: Center(child: CircularProgressIndicator()),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.save),
+              onPressed: _save,
+              tooltip: context.l10n.dietSavePlan,
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            BlocBuilder<ProfileBloc, ProfileState>(
+              builder: (context, state) {
+                // The plan can be named and saved even if the profile hasn't
+                // loaded; only the goals are missing then.
+                final profile = state is ProfileLoaded ? state.profile : null;
+
+                return DietPlanHeaderSection(
+                  controller: _nameController,
+
+                  isExpanded: _isMacroSectionExpanded,
+
+                  onToggle: () {
+                    setState(() {
+                      _isMacroSectionExpanded = !_isMacroSectionExpanded;
+                    });
+                  },
+
+                  calories: consumedCalories,
+
+                  carbs: consumedCarbs,
+
+                  protein: consumedProtein,
+
+                  fat: consumedFat,
+
+                  caloriesGoal: profile?.dailyCalorieGoal.toDouble() ?? 0,
+
+                  carbsGoal: profile?.carbsGoal.toDouble() ?? 0,
+
+                  proteinGoal: profile?.proteinGoal.toDouble() ?? 0,
+
+                  fatGoal: profile?.fatGoal.toDouble() ?? 0,
                 );
-              }
+              },
+            ),
+            Expanded(
+              child: ClipRect(
+                child: FoodEntryList(
+                  meals: meals,
 
-              if (state is! ProfileLoaded) {
-                return const SizedBox();
-              }
+                  onReorder: (updatedList) {
+                    setState(() {
+                      meals = updatedList;
+                    });
+                  },
 
-              final profile = state.profile;
+                  onDelete: (index) {
+                    setState(() {
+                      meals.removeAt(index);
+                    });
+                  },
 
-              return DietPlanHeaderSection(
-                controller: _nameController,
+                  onQuantityTap: (index) {
+                    showEditQuantityBottomSheet(
+                      context: context,
 
-                isExpanded: _isMacroSectionExpanded,
+                      meal: meals[index],
 
-                onToggle: () {
-                  setState(() {
-                    _isMacroSectionExpanded = !_isMacroSectionExpanded;
-                  });
-                },
-
-                calories: consumedCalories,
-
-                carbs: consumedCarbs,
-
-                protein: consumedProtein,
-
-                fat: consumedFat,
-
-                caloriesGoal: profile.dailyCalorieGoal.toDouble(),
-
-                carbsGoal: profile.carbsGoal.toDouble(),
-
-                proteinGoal: profile.proteinGoal.toDouble(),
-
-                fatGoal: profile.fatGoal.toDouble(),
-              );
-            },
-          ),
-          Expanded(
-            child:
-                // true
-                //     ? _buildEmptyState()
-                //     :
-                ClipRect(
-                  child: FoodEntryList(
-                    meals: meals,
-                    mealOptions: _mealNameOptions,
-
-                    onReorder: (updatedList) {
-                      setState(() {
-                        meals = updatedList;
-                      });
-                    },
-
-                    onDelete: (index) {
-                      setState(() {
-                        meals.removeAt(index);
-                      });
-                    },
-
-                    onMealNameChanged: (index, value) {},
-                    onAlarmAction: (index, value) {},
-                    onQuantityTap: (index) {
-                      showEditQuantityBottomSheet(
-                        context: context,
-
-                        meal: meals[index],
-
-                        onUpdated: (updatedMeal) {
-                          setState(() {
-                            meals[index] = updatedMeal;
-                          });
-                        },
-                      );
-                    },
-                  ),
+                      onUpdated: (updatedMeal) {
+                        setState(() {
+                          meals[index] = updatedMeal;
+                        });
+                      },
+                    );
+                  },
                 ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: "add_food_button",
-        onPressed: () {
-          showAddFoodBottomSheet(context, (selectedMeals) {
-            setState(() {
-              meals.addAll(selectedMeals);
+              ),
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: "add_food_button",
+          onPressed: () {
+            showAddFoodBottomSheet(context, (selectedMeals) {
+              setState(() {
+                meals.addAll(selectedMeals);
+              });
             });
-          });
-        },
-        backgroundColor: AppColors.primary,
-        icon: const Icon(Icons.add, color: Colors.black),
-        label: Text(
-          context.l10n.dietAddFood,
-          style: const TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
+          },
+          backgroundColor: AppColors.primary,
+          icon: const Icon(Icons.add, color: Colors.black),
+          label: Text(
+            context.l10n.dietAddFood,
+            style: const TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
