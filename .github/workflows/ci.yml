@@ -60,7 +60,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # firebase-tools needs Java 25+ to run the Firestore emulator.
+      # firebase-tools (pinned below) needs Java 25+ to run the Firestore
+      # emulator. Check this version when updating it.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -73,7 +74,7 @@ jobs:
       - name: Install
         run: |
           npm ci
-          npm install -g firebase-tools
+          npm install -g firebase-tools@16.0.1
 
       - name: Run rules tests against the emulator
         run: npm test
