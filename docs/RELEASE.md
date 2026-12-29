@@ -60,7 +60,15 @@ and users can request deletion.
 | Location | No | | |
 
 **Data sharing:** health and fitness data is sent to Firebase AI Logic
-(Gemini) to generate daily insights. Google acts as a service provider
+(Gemini) for daily insights and the AI Coach. The coach also sends first name,
+age, gender, body metrics, food totals and the chat itself (each question is also sent once
+more for a safety check). **On the free Gemini
+tier the "service provider" reasoning below does not hold:** Google may use
+the requests to improve its products, human reviewers may read them, and its
+terms say not to submit sensitive or personal information
+(https://ai.google.dev/gemini-api/terms, checked 2026-12-28). Before
+production, link a billing account to the project, then update section 4 of
+`hosting/privacy.html`. With billing active: Google acts as a service provider
 (processing on your behalf), which Play does not count as "sharing", but
 the privacy policy must disclose it.
 
@@ -78,7 +86,8 @@ rate, sleep, weight). Points to cover:
   links to it from its permission screen.
 - Health Connect readings are **not** written to Hive or Firestore. They're
   read live and shown on the device. Today's steps and calories do go into
-  the Gemini prompt for daily insights, so the policy has to disclose that
+  the Gemini prompts for daily insights and the AI Coach, and the coach also
+  gets the latest weight and weekly weight change, so the policy has to disclose that
   Health Connect data is processed by Google as a service provider for
   that feature.
 - If the declaration asks for a video, record Home → Connect Health
