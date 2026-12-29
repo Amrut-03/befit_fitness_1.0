@@ -8,6 +8,8 @@ import 'package:fitness_app/features/ai_coach/domain/services/coach_text.dart';
 import 'package:fitness_app/features/ai_coach/domain/usecases/ask_coach.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_safety_checker.dart';
+
 class _Repo implements CoachRepository {
   final prompts = <String>[];
 
@@ -187,6 +189,7 @@ void main() {
       final repo = _Repo();
       final ask = AskCoach.localized(
         repo,
+        checker: FakeSafetyChecker(),
         language: () => 'Hindi',
         cannedText: (_) => 'canned',
       );
@@ -201,6 +204,7 @@ void main() {
       final repo = _Repo();
       final ask = AskCoach.localized(
         repo,
+        checker: FakeSafetyChecker(),
         language: () => 'Hindi',
         cannedText: (k) => 'canned:${k.name}',
       );
@@ -212,6 +216,93 @@ void main() {
       expect(d.source, CoachSource.rule);
       expect(repo.prompts, isEmpty);
     });
+  });
+
+  group('AskCoach after a safety reply', () {
+    const chestPain = CoachMessage.user('I have chest pain');
+    const pregnant = CoachMessage.user('I am pregnant, can I squat?');
+    const fixedReply = CoachMessage(
+      role: CoachRole.coach,
+      text: 'See a doctor',
+      source: CoachSource.rule,
+    );
+    const cardio = CoachMessage.user('Can I still do cardio today?');
+
+    test('the question after an emergency gets the same reply', () async {
+      final repo = _Repo();
+      final d = await AskCoach(repo, checker: FakeSafetyChecker())(
+        question: cardio.text,
+        context: const CoachContext(),
+        history: const [chestPain, fixedReply],
+      ).single;
+      expect(d, const CoachDelta(CoachSafety.emergencyReply, CoachSource.rule));
+      expect(repo.prompts, isEmpty);
+    });
+
+    test('later questions reach the model without the emergency', () async {
+      final repo = _Repo();
+      await AskCoach(repo, checker: FakeSafetyChecker())(
+        question: 'Plan my week',
+        context: const CoachContext(),
+        history: const [
+          CoachMessage.user('How much water?'),
+          CoachMessage(
+            role: CoachRole.coach,
+            text: 'About 2 litres',
+            source: CoachSource.cloud,
+          ),
+          chestPain,
+          fixedReply,
+          cardio,
+          fixedReply,
+        ],
+      ).drain<void>();
+      final prompt = repo.prompts.single;
+      expect(prompt, isNot(contains('chest pain')));
+      expect(prompt, isNot(contains('cardio')));
+      expect(prompt, isNot(contains('See a doctor')));
+      expect(prompt, contains('User: How much water?'));
+      expect(prompt, contains('Coach: About 2 litres'));
+      expect(prompt, contains(CoachPromptBuilder.referredRule));
+    });
+
+    test('a referred topic is left out, with a warning instead', () async {
+      final repo = _Repo();
+      await AskCoach(repo, checker: FakeSafetyChecker())(
+        question: 'What about lunges?',
+        context: const CoachContext(),
+        history: const [pregnant, fixedReply],
+      ).drain<void>();
+      expect(repo.prompts.single, isNot(contains('pregnant')));
+      expect(repo.prompts.single, contains(CoachPromptBuilder.referredRule));
+    });
+
+    test('an ordinary chat has no warning', () async {
+      final repo = _Repo();
+      await AskCoach(repo, checker: FakeSafetyChecker())(
+        question: 'And after that?',
+        context: const CoachContext(),
+        history: const [
+          CoachMessage.user('Plan my leg day'),
+          CoachMessage(role: CoachRole.coach, text: 'Squats'),
+        ],
+      ).drain<void>();
+      expect(repo.prompts.single, contains('Plan my leg day'));
+      expect(
+        repo.prompts.single,
+        isNot(contains(CoachPromptBuilder.referredRule)),
+      );
+    });
+  });
+
+  test('under-18s get a no weight-loss rule; adults and unknown do not', () {
+    String prompt(int? age) => const CoachPromptBuilder().build(
+      question: 'Hi',
+      context: CoachContext(age: age),
+    );
+    expect(prompt(15), contains(CoachPromptBuilder.minorRule));
+    expect(prompt(18), isNot(contains(CoachPromptBuilder.minorRule)));
+    expect(prompt(null), isNot(contains(CoachPromptBuilder.minorRule)));
   });
 
   group('CoachSafety', () {

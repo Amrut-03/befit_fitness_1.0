@@ -11,6 +11,8 @@ import 'package:fitness_app/features/ai_coach/domain/usecases/ask_coach.dart';
 import 'package:fitness_app/features/ai_coach/presentation/bloc/coach_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_safety_checker.dart';
+
 class _Repo implements CoachRepository {
   Stream<CoachDelta> Function(String prompt) reply_ = (_) =>
       const Stream.empty();
@@ -25,11 +27,15 @@ class _Repo implements CoachRepository {
 
 void main() {
   late _Repo repo;
+  late FakeSafetyChecker checker;
   const ctx = CoachContext(streakDays: 4);
 
-  setUp(() => repo = _Repo());
+  setUp(() {
+    repo = _Repo();
+    checker = FakeSafetyChecker();
+  });
 
-  CoachBloc build() => CoachBloc(AskCoach(repo));
+  CoachBloc build() => CoachBloc(AskCoach(repo, checker: checker));
 
   CoachMessage coach(String text, {CoachSource? source, bool failed = false}) =>
       CoachMessage(
@@ -219,6 +225,39 @@ void main() {
     await bloc.stream.firstWhere((s) => !s.generating && s.messages.isNotEmpty);
     bloc.add(const CoachCleared());
     await bloc.stream.firstWhere((s) => s.messages.isEmpty);
+    await bloc.close();
+  });
+
+  test('a failed safety check shows an error, never an answer', () async {
+    checker.error = const SocketException('Failed host lookup');
+    final bloc = build()..add(const CoachQuestionSubmitted('Hi', ctx));
+    await bloc.stream.firstWhere((s) => !s.generating);
+    expect(
+      bloc.state.messages.last,
+      coach(CoachBloc.offlineMessage, failed: true),
+    );
+    expect(repo.prompts, isEmpty);
+    await bloc.close();
+  });
+
+  test('stop works at once during the safety check', () async {
+    final gate = Completer<void>();
+    checker.gate = gate.future;
+    var listened = false;
+    repo.reply_ = (_) => Stream.multi((c) {
+      listened = true;
+      c.close();
+    });
+    final bloc = build()..add(const CoachQuestionSubmitted('Hi', ctx));
+    await bloc.stream.firstWhere((s) => s.generating);
+    await pumpEventQueue();
+    bloc.add(const CoachStopRequested());
+    await bloc.stream
+        .firstWhere((s) => !s.generating)
+        .timeout(const Duration(seconds: 1));
+    gate.complete();
+    await pumpEventQueue();
+    expect(listened, isFalse, reason: 'no answer is generated after Stop');
     await bloc.close();
   });
 }

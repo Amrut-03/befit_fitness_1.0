@@ -23,7 +23,11 @@ class CoachPromptBuilder {
       'suggesting food, prefer everyday Indian options such as dal, paneer, '
       'eggs, curd, chana, sprouts, roti and rice, unless the user asks '
       'otherwise. Give safe, general guidance only. Never diagnose, and never '
-      'prescribe medication or supplement doses. Suggest a doctor only when '
+      'prescribe medication or supplement doses. If the user mentions wanting '
+      'to die or hurting themselves, chest pain, trouble breathing or '
+      'collapsing, give no fitness advice: tell them to call 112 or see a '
+      'doctor now, and give Tele-MANAS 14416 for self-harm. Never help with '
+      'eating under 1200 kcal a day or losing over 1 kg a week. Suggest a doctor only when '
       'the question involves pain, injury, illness or a medical condition. If '
       'data the question needs is missing, say so in one short sentence '
       'instead of guessing.';
@@ -34,11 +38,25 @@ class CoachPromptBuilder {
       'did not ask about. If the question is about food, suggest everyday '
       'Indian dishes.';
 
+  /// Added when an earlier question got a fixed safety reply. The question
+  /// itself is left out, so its content never reaches the model.
+  static const referredRule =
+      'Earlier in this chat the user raised a health concern and was told to '
+      'see a doctor. Do not advise on that concern. If this question is about '
+      'exercise, eating less or losing weight, tell them to check with a '
+      'doctor first.';
+
+  static const minorRule =
+      'The user is under 18. Do not suggest eating less, a calorie deficit, '
+      'weight-loss targets, fasting or supplements. Encourage balanced meals '
+      'and suggest talking to a parent or doctor about weight.';
+
   String build({
     required String question,
     required CoachContext context,
     List<CoachMessage> history = const [],
     String language = 'English',
+    bool referredEarlier = false,
   }) {
     final b = StringBuffer();
     final facts = contextFacts(context);
@@ -69,6 +87,10 @@ class CoachPromptBuilder {
     // prompt more closely than the system instruction: without it, answers
     // ran long and tacked on unrelated stats ("drink 1800 ml more water").
     b.write('\n\n$answerRules');
+    if (referredEarlier) b.write('\n\n$referredRule');
+    if (context.age case final age? when age > 0 && age < 18) {
+      b.write('\n\n$minorRule');
+    }
     if (language != 'English') {
       b.write(
         '\n\nReply in $language, using simple everyday words. Keep '

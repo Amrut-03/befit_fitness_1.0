@@ -24,7 +24,7 @@
 <body>
 <main>
   <h1>BeFit Privacy Policy</h1>
-  <p class="meta">Effective 10 November 2026</p>
+  <p class="meta">Effective 28 December 2026</p>
 
   <p>This policy explains what the BeFit app ("BeFit", "we") collects, why, who
   processes it, how long it is kept, and how you can delete it. It applies to
@@ -55,8 +55,8 @@
   <p>These readings are read live and shown on your device. <strong>BeFit does
   not store Health Connect or Apple Health readings on its servers</strong>,
   does not save them to its on-device database, and does not use them for
-  advertising. The only exception is the daily insights feature described in
-  section 4.</p>
+  advertising. Steps, calories burned and weight may also be sent to Google's
+  Gemini model when you use the AI features described in section 4.</p>
   <p>You can withdraw access at any time in Health Connect's settings (Android)
   or in Settings → Health → Data Access &amp; Devices → BeFit (iOS). If you
   don't connect, or you deny access, BeFit falls back to your phone's
@@ -78,22 +78,54 @@
   you create are saved on your device and are never uploaded. BeFit does not
   collect your location.</p>
 
-  <h2>4. Daily insights (Google Gemini)</h2>
-  <p>To generate your daily insights, BeFit sends today's <strong>step
-  count</strong>, <strong>calories burned</strong>, your <strong>workout
-  streak</strong> and your <strong>BMI</strong> to Google's Gemini model
-  through Firebase AI Logic. When Health Connect or Apple Health is
-  connected, the steps and calories come from there. No name, email or
-  account ID is included in this request. Google processes it as our service
-  provider to return the insights, under the
-  <a href="https://firebase.google.com/terms/data-processing-terms">Firebase data processing terms</a>.
-  The generated insight text is cached on your device.</p>
+  <h2>4. AI features (Google Gemini)</h2>
+  <p>BeFit has two AI features: <strong>daily insights</strong> on the Home
+  screen and the <strong>AI Coach</strong> chat. On supported phones you can
+  download an AI model (Gemma) that runs on your device. BeFit uses that model
+  first. If it isn't downloaded, isn't supported or fails to answer, BeFit
+  sends the request to Google's Gemini model over the internet, through
+  Firebase AI Logic. In the chat, answers are labelled "On-device" or
+  "Cloud".</p>
+  <p>When Gemini is used, BeFit sends whichever of these it has:</p>
+  <ul>
+    <li><strong>Daily insights:</strong> today's step count and calories burned, your workout streak and your BMI.</li>
+    <li><strong>AI Coach, your messages:</strong> your question and the last few messages of the chat.</li>
+    <li><strong>AI Coach, your profile:</strong> first name, age, gender, height, weight, BMI, activity level, fitness goal, and your calorie, macro, step and water goals.</li>
+    <li><strong>AI Coach, your activity:</strong> today's steps, calories burned, water and food totals, your workout streak, and this week's summary (weight change, workouts, food and water goals met).</li>
+  </ul>
+  <p>If Health Connect or Apple Health is connected, the steps, calories
+  burned and weight above can come from there. Heart rate and sleep readings
+  are not sent. BeFit does not add your email address or account ID to these
+  requests, but anything you type in the chat is sent as written, so please
+  don't include details you want to keep private. Before the coach answers,
+  the same model first checks whether your message needs urgent or medical
+  help. If BeFit's built-in rules already recognise that, the message is not
+  sent.</p>
+  <p><strong>How Google uses this data:</strong> BeFit currently uses the
+  free tier of the Gemini API. Under the
+  <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>,
+  Google may use these requests and the answers to provide and improve its
+  products, and human reviewers may read them after they have been
+  disconnected from BeFit's Google account and project.</p>
+  <p>BeFit does not save your coach chats on its servers or on your device.
+  The generated insight text is cached on your device. To avoid sending
+  questions to Gemini, don't use the AI Coach unless the on-device model is
+  downloaded, and note that BeFit can still fall back to Gemini if that model
+  fails to start.</p>
+  <p>The AI features give general fitness guidance, not medical advice.</p>
 
   <h2>5. Service providers</h2>
   <p>BeFit is built on Google Firebase (Authentication, Cloud Firestore,
   Analytics, Crashlytics, Cloud Messaging and AI Logic). Google processes data
-  on our behalf only to provide these services. See
+  on our behalf to provide these services, except for the AI requests
+  described in section 4, which Google may also use as explained there. See
   <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a>.</p>
+  <p>When you scan a barcode, BeFit sends the barcode number to
+  <a href="https://world.openfoodfacts.org">Open Food Facts</a> to look up the
+  product. When you browse exercises, BeFit requests them from
+  <a href="https://oss.exercisedb.dev">ExerciseDB</a>, including the muscle
+  group you chose. Like any website, these services can see your IP address.
+  BeFit does not send them your profile or health data.</p>
   <p>We do not sell your data and do not share it with anyone for
   advertising.</p>
 

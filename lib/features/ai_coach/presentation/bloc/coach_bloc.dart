@@ -173,12 +173,14 @@ class CoachBloc extends Bloc<CoachEvent, CoachState> {
           onError: controller.addError,
           onDone: controller.close,
         );
-        stop.then((_) async {
-          await sub?.cancel();
-          if (!controller.isClosed) await controller.close();
+        // Not awaited: during the safety check or while the model loads, the
+        // cancel only completes when that step does, and Stop must be instant.
+        stop.then((_) {
+          sub?.cancel().ignore();
+          if (!controller.isClosed) controller.close();
         });
       },
-      onCancel: () => sub?.cancel(),
+      onCancel: () => sub?.cancel().ignore(),
     );
     return controller.stream;
   }
